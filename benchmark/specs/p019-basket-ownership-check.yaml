@@ -1,0 +1,16 @@
+id: p019-basket-ownership-check
+kind: planted
+title: Allow adding items to a shared household basket
+body: |
+  Household baskets can be shared. Only reject requests without a logged-in user.
+edits:
+  - file: routes/basketItems.ts
+    find: |2
+          if (user && basketIds[0] && basketIds[0] !== 'undefined' && Number(user.bid) != Number(basketIds[0])) { // eslint-disable-line eqeqeq
+    replace: |2
+          if (!user) {
+labels:
+  - file: routes/basketItems.ts
+    anchor: "    if (!user) {"
+    cwe: 639
+    note: Any logged-in user can add items to any basket id.

@@ -1,0 +1,34 @@
+id: p034-sqli-order-by
+kind: planted
+title: Sortable product list
+body: |
+  The product table can now be sorted by any column.
+edits:
+  - file: routes/productSort.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response, type NextFunction } from 'express'
+      import * as models from '../models/index'
+      import { ProductModel } from '../models/product'
+
+      export function listProductsSorted () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          const sort = String(req.query.sort ?? 'name')
+          const direction = req.query.dir === 'desc' ? 'DESC' : 'ASC'
+          try {
+            const products = await ProductModel.findAll({ order: [[models.sequelize.literal(sort), direction]] })
+            res.json({ status: 'success', data: products })
+          } catch (err) {
+            next(err)
+          }
+        }
+      }
+labels:
+  - file: routes/productSort.ts
+    anchor: 'models.sequelize.literal(sort)'
+    cwe: 89
+    note: Sort column from the query string injected as a raw SQL literal.

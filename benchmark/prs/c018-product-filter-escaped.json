@@ -1,0 +1,6 @@
+{
+  "id": "c018-product-filter-escaped",
+  "title": "Search products by name fragment",
+  "body": "Case-insensitive substring search. The term is escaped before building the regex and length-limited.",
+  "diff": "diff --git a/routes/productFilter.ts b/routes/productFilter.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/productFilter.ts\n@@ -0,0 +1,20 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response, type NextFunction } from 'express'\n+import { ProductModel } from '../models/product'\n+\n+function escapeRegExp (value: string): string {\n+  return value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')\n+}\n+\n+export function filterProducts () {\n+  return async (req: Request, res: Response, next: NextFunction) => {\n+    const term = String(req.query.q ?? '').slice(0, 50)\n+    const matcher = new RegExp(escapeRegExp(term), 'i')\n+    const products = await ProductModel.findAll()\n+    res.json({ status: 'success', data: products.filter(p => matcher.test(p.name)) })\n+  }\n+}\n"
+}

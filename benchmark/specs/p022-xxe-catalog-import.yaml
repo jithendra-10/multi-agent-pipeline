@@ -1,0 +1,42 @@
+id: p022-xxe-catalog-import
+kind: planted
+title: Import product catalog from XML
+body: |
+  Suppliers send catalogs as XML. Parse the upload and create products.
+edits:
+  - file: routes/catalogImport.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response, type NextFunction } from 'express'
+      import * as libxml from 'libxmljs2'
+      import { ProductModel } from '../models/product'
+
+      export function importCatalog () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          if (req.file?.buffer == null) {
+            res.status(400).json({ status: 'error', message: 'XML file required' })
+            return
+          }
+          try {
+            const doc = libxml.parseXml(req.file.buffer.toString('utf8'), { noent: true, nonet: false })
+            const products = doc.find('//product').map((node: any) => ({
+              name: node.get('name')?.text(),
+              description: node.get('description')?.text(),
+              price: Number(node.get('price')?.text())
+            }))
+            const created = await ProductModel.bulkCreate(products)
+            res.status(201).json({ status: 'success', data: created.length })
+          } catch (err) {
+            next(err)
+          }
+        }
+      }
+labels:
+  - file: routes/catalogImport.ts
+    anchor: 'noent: true'
+    cwe: 611
+    note: External entities enabled when parsing uploaded XML.

@@ -95,6 +95,33 @@ def changed_lines(diff: str) -> dict[str, FileChanges]:
     return files
 
 
+def visible_lines(diff: str) -> dict[str, set[int]]:
+    """New-file line numbers shown in the diff (added and context lines), per file."""
+    files: dict[str, set[int]] = {}
+    current: set[int] = set()
+    for kind, line, text in _events(diff):
+        if kind == "file":
+            current = files.setdefault(text, set())
+        elif kind in ("add", "ctx"):
+            current.add(line)
+    return files
+
+
+def snippet(diff: str, path: str, line: int, radius: int = 3) -> str:
+    """The numbered-diff lines of one file around ``line``, for showing a finding in context."""
+    out: list[str] = []
+    in_file = False
+    for kind, n, text in _events(diff):
+        if kind == "file":
+            in_file = text == path
+        elif in_file and kind in ("add", "ctx", "del") and abs(n - line) <= radius:
+            if kind == "del":
+                out.append(f"{'':>5} - {text}")
+            else:
+                out.append(f"{n:>5} {'+' if kind == 'add' else ' '} {text}")
+    return "\n".join(out)
+
+
 def render_numbered(diff: str) -> str:
     """Diff with explicit new-file line numbers, so a model never has to count hunk offsets.
 

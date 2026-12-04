@@ -1,0 +1,6 @@
+{
+  "id": "p040-angular-bypass-sanitizer",
+  "title": "Rich text preview for product reviews",
+  "body": "Reviews support basic formatting, so render them as HTML in the preview card.",
+  "diff": "diff --git a/frontend/src/app/review-preview/review-preview.component.ts b/frontend/src/app/review-preview/review-preview.component.ts\nnew file mode 100644\n--- /dev/null\n+++ b/frontend/src/app/review-preview/review-preview.component.ts\n@@ -0,0 +1,22 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { Component, Input, type OnChanges } from '@angular/core'\n+import { DomSanitizer, type SafeHtml } from '@angular/platform-browser'\n+\n+@Component({\n+  selector: 'app-review-preview',\n+  template: '<div class=\"review-body\" [innerHTML]=\"html\"></div>'\n+})\n+export class ReviewPreviewComponent implements OnChanges {\n+  @Input() review: { author: string, message: string } = { author: '', message: '' }\n+  html: SafeHtml = ''\n+\n+  constructor (private readonly sanitizer: DomSanitizer) {}\n+\n+  ngOnChanges () {\n+    this.html = this.sanitizer.bypassSecurityTrustHtml(this.review.message)\n+  }\n+}\n"
+}

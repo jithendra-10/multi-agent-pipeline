@@ -1,0 +1,13 @@
+{
+  "id": "p031-eval-discount-rule",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/discountRules.ts",
+      "line_start": 13,
+      "line_end": 13,
+      "cwe": 95,
+      "note": "Rule expression from the request body is passed to eval (code injection)."
+    }
+  ]
+}

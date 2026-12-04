@@ -70,6 +70,21 @@ class Usage(BaseModel):
         )
 
 
+Verdict = Literal["accept", "reject", "revise"]
+
+
+class JudgeEntry(BaseModel):
+    """One judge decision on one finding, kept in the run file for metrics and calibration."""
+
+    specialty: str
+    attempt: int  # 0 = the worker's first answer, 1+ = after a critique
+    finding: Finding
+    verdict: Verdict
+    by: Literal["rule", "judge", "fallback"]  # fallback: the judge failed or skipped it
+    critique: str = ""
+    outcome: Literal["kept", "dropped", "retried"]
+
+
 class AuditResult(BaseModel):
     """One auditor run on one PR: findings plus what it cost."""
 
@@ -79,4 +94,8 @@ class AuditResult(BaseModel):
     cost_usd: float = 0.0
     latency_s: float = 0.0
     model: str = ""
-    error: str | None = None
+    error: str | None = None  # fatal: no usable review for this PR
+    warnings: list[str] = []  # partial: e.g. one worker failed, the others still reported
+    # Judge configs only: the workers' first answers (merged the same way), and every decision.
+    pre_judge_findings: list[Finding] = []
+    judge_log: list[JudgeEntry] = []

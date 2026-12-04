@@ -1,0 +1,6 @@
+{
+  "id": "p031-eval-discount-rule",
+  "title": "Configurable discount rules",
+  "body": "Marketing wants to try discount formulas without a deploy, e.g. price * 0.9.",
+  "diff": "diff --git a/routes/discountRules.ts b/routes/discountRules.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/discountRules.ts\n@@ -0,0 +1,16 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response } from 'express'\n+\n+export function previewDiscount () {\n+  return (req: Request, res: Response) => {\n+    const price = Number(req.body.price)\n+    const rule = String(req.body.rule ?? 'price')\n+    // eslint-disable-next-line no-eval\n+    const discounted = eval(`(${rule})`)\n+    res.json({ status: 'success', data: { price, discounted } })\n+  }\n+}\n"
+}

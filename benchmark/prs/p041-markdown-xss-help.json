@@ -1,0 +1,6 @@
+{
+  "id": "p041-markdown-xss-help",
+  "title": "Render help articles from Markdown",
+  "body": "Support agents can preview help articles before publishing them.",
+  "diff": "diff --git a/routes/helpPreview.ts b/routes/helpPreview.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/helpPreview.ts\n@@ -0,0 +1,14 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response } from 'express'\n+import { marked } from 'marked'\n+\n+export function previewHelpArticle () {\n+  return (req: Request, res: Response) => {\n+    res.type('html')\n+    res.send(`<article>${marked.parse(String(req.body.markdown ?? ''))}</article>`)\n+  }\n+}\n"
+}

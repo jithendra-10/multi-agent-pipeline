@@ -1,0 +1,6 @@
+{
+  "id": "p026-redos-product-filter",
+  "title": "Regex search for product names",
+  "body": "Power users asked for regex search in the product list.",
+  "diff": "diff --git a/routes/productFilter.ts b/routes/productFilter.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/productFilter.ts\n@@ -0,0 +1,16 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response, type NextFunction } from 'express'\n+import { ProductModel } from '../models/product'\n+\n+export function filterProducts () {\n+  return async (req: Request, res: Response, next: NextFunction) => {\n+    const pattern = String(req.query.pattern ?? '.*')\n+    const matcher = new RegExp(pattern, 'i')\n+    const products = await ProductModel.findAll()\n+    res.json({ status: 'success', data: products.filter(p => matcher.test(p.name)) })\n+  }\n+}\n"
+}

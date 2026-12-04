@@ -1,0 +1,6 @@
+{
+  "id": "p016-idor-address-delete",
+  "title": "Fix address deletion for merged accounts",
+  "body": "After an account merge, addresses keep the old UserId and could not be deleted.\nDelete by address id.",
+  "diff": "diff --git a/routes/address.ts b/routes/address.ts\n--- a/routes/address.ts\n+++ b/routes/address.ts\n@@ -26,7 +26,7 @@\n \n export function delAddressById () {\n   return async (req: Request, res: Response) => {\n-    const address = await AddressModel.destroy({ where: { id: req.params.id, UserId: req.body.UserId } })\n+    const address = await AddressModel.destroy({ where: { id: req.params.id } })\n     if (address) {\n       res.status(200).json({ status: 'success', data: 'Address deleted successfully.' })\n     } else {\n"
+}

@@ -1,0 +1,6 @@
+{
+  "id": "p012-jwt-unverified-accounting",
+  "title": "Speed up accounting role check",
+  "body": "`isAccounting` verified the JWT signature on every request even though\n`updateAuthenticatedUsers` already runs earlier in the chain. Decode only.",
+  "diff": "diff --git a/lib/insecurity.ts b/lib/insecurity.ts\n--- a/lib/insecurity.ts\n+++ b/lib/insecurity.ts\n@@ -153,7 +153,7 @@\n \n export const isAccounting = () => {\n   return (req: Request, res: Response, next: NextFunction) => {\n-    const decodedToken = verify(utils.jwtFrom(req)) && decode(utils.jwtFrom(req))\n+    const decodedToken = decode(utils.jwtFrom(req))\n     if (decodedToken?.data?.role === roles.accounting) {\n       next()\n     } else {\n"
+}

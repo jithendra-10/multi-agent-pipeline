@@ -1,0 +1,13 @@
+{
+  "id": "p024-open-redirect-logout",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/logout.ts",
+      "line_start": 17,
+      "line_end": 17,
+      "cwe": 601,
+      "note": "Redirect target taken from the query string without validation."
+    }
+  ]
+}

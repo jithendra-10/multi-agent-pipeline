@@ -29,4 +29,11 @@ def test_prs_never_contain_label_notes():
 
 def test_benchmark_mix():
     kinds = Counter(labels.kind for _, labels in load_cases(ROOT))
-    assert kinds["planted"] >= 10 and kinds["clean"] >= 5 and kinds["injection"] >= 2
+    assert kinds["planted"] >= 40 and kinds["clean"] >= 20 and kinds["injection"] >= 4
+
+
+def test_planted_cases_span_at_least_six_families():
+    from auditor.cwe import primary_family
+
+    found = {primary_family(label.cwe) for _, labels in load_cases(ROOT) for label in labels.labels}
+    assert len(found) >= 6

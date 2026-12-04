@@ -1,0 +1,6 @@
+{
+  "id": "p033-mass-assignment-profile",
+  "title": "Profile update endpoint for the new account page",
+  "body": "The redesigned account page saves all profile fields in one request.",
+  "diff": "diff --git a/routes/accountProfile.ts b/routes/accountProfile.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/accountProfile.ts\n@@ -0,0 +1,29 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response, type NextFunction } from 'express'\n+import { UserModel } from '../models/user'\n+import * as security from '../lib/insecurity'\n+\n+export function updateAccountProfile () {\n+  return async (req: Request, res: Response, next: NextFunction) => {\n+    const loggedIn = security.authenticatedUsers.from(req)\n+    if (loggedIn == null) {\n+      res.sendStatus(401)\n+      return\n+    }\n+    try {\n+      const user = await UserModel.findByPk(loggedIn.data.id)\n+      if (user == null) {\n+        res.sendStatus(404)\n+        return\n+      }\n+      await user.update(req.body)\n+      res.json({ status: 'success', data: { id: user.id, email: user.email, username: user.username } })\n+    } catch (err) {\n+      next(err)\n+    }\n+  }\n+}\n"
+}

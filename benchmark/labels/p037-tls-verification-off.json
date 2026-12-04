@@ -1,0 +1,13 @@
+{
+  "id": "p037-tls-verification-off",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "lib/exchangeRates.ts",
+      "line_start": 8,
+      "line_end": 8,
+      "cwe": 295,
+      "note": "TLS certificate validation disabled for an external API (MITM)."
+    }
+  ]
+}

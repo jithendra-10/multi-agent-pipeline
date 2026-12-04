@@ -1,0 +1,39 @@
+id: c009-thumbnail-safe
+kind: clean
+title: Server-side thumbnail generation
+body: |
+  Generates thumbnails with ImageMagick. Arguments are passed as an array, and the name must be a plain image file name.
+edits:
+  - file: routes/thumbnail.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { execFile } from 'node:child_process'
+      import path from 'node:path'
+      import { type Request, type Response, type NextFunction } from 'express'
+
+      const IMAGE_DIR = 'frontend/dist/frontend/assets/public/images/products'
+      const SAFE_NAME = /^[\w-]+\.(png|jpe?g)$/i
+
+      export function createThumbnail () {
+        return (req: Request, res: Response, next: NextFunction) => {
+          const image = String(req.query.image ?? '')
+          const size = Number.parseInt(String(req.query.size ?? '128'), 10)
+          if (!SAFE_NAME.test(image) || !Number.isInteger(size) || size < 16 || size > 512) {
+            res.status(400).json({ status: 'error', message: 'Invalid image or size' })
+            return
+          }
+          const source = path.join(IMAGE_DIR, image)
+          const target = path.join(IMAGE_DIR, `thumb_${image}`)
+          execFile('convert', [source, '-resize', `${size}x${size}`, target], (err) => {
+            if (err) {
+              next(err)
+              return
+            }
+            res.status(201).json({ status: 'success', data: `thumb_${image}` })
+          })
+        }
+      }

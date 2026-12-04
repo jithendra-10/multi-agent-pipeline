@@ -1,0 +1,13 @@
+{
+  "id": "p026-redos-product-filter",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/productFilter.ts",
+      "line_start": 12,
+      "line_end": 12,
+      "cwe": 1333,
+      "note": "User-supplied regex compiled and run on the server (ReDoS)."
+    }
+  ]
+}

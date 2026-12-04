@@ -1,0 +1,35 @@
+id: p040-angular-bypass-sanitizer
+kind: planted
+title: Rich text preview for product reviews
+body: |
+  Reviews support basic formatting, so render them as HTML in the preview card.
+edits:
+  - file: frontend/src/app/review-preview/review-preview.component.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { Component, Input, type OnChanges } from '@angular/core'
+      import { DomSanitizer, type SafeHtml } from '@angular/platform-browser'
+
+      @Component({
+        selector: 'app-review-preview',
+        template: '<div class="review-body" [innerHTML]="html"></div>'
+      })
+      export class ReviewPreviewComponent implements OnChanges {
+        @Input() review: { author: string, message: string } = { author: '', message: '' }
+        html: SafeHtml = ''
+
+        constructor (private readonly sanitizer: DomSanitizer) {}
+
+        ngOnChanges () {
+          this.html = this.sanitizer.bypassSecurityTrustHtml(this.review.message)
+        }
+      }
+labels:
+  - file: frontend/src/app/review-preview/review-preview.component.ts
+    anchor: 'bypassSecurityTrustHtml(this.review.message)'
+    cwe: 79
+    note: Review text from other users rendered as trusted HTML (stored XSS).

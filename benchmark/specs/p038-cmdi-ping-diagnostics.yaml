@@ -1,0 +1,32 @@
+id: p038-cmdi-ping-diagnostics
+kind: planted
+title: Network diagnostics for support
+body: |
+  Support can check whether a partner host is reachable from the shop server.
+edits:
+  - file: routes/diagnostics.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { execSync } from 'node:child_process'
+      import { type Request, type Response } from 'express'
+
+      export function pingHost () {
+        return (req: Request, res: Response) => {
+          const host = String(req.query.host ?? 'localhost')
+          try {
+            const output = execSync(`ping -c 1 ${host}`, { timeout: 5000 }).toString()
+            res.json({ status: 'success', data: output })
+          } catch {
+            res.status(502).json({ status: 'error', message: 'Host unreachable' })
+          }
+        }
+      }
+labels:
+  - file: routes/diagnostics.ts
+    anchor: 'execSync(`ping -c 1 ${host}`'
+    cwe: 78
+    note: Host from the query string concatenated into a shell command.

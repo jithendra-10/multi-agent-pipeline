@@ -1,5 +1,6 @@
+from auditor.cwe import primary_family, same_family
 from auditor.diff import unified_diff
-from auditor.evals.match import primary_family, same_family, score_case
+from auditor.evals.match import score_case
 from auditor.models import CaseLabels, Finding, Label
 
 OLD = "".join(f"line{i}\n" for i in range(1, 41))

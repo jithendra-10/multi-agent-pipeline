@@ -1,0 +1,42 @@
+id: p033-mass-assignment-profile
+kind: planted
+title: Profile update endpoint for the new account page
+body: |
+  The redesigned account page saves all profile fields in one request.
+edits:
+  - file: routes/accountProfile.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response, type NextFunction } from 'express'
+      import { UserModel } from '../models/user'
+      import * as security from '../lib/insecurity'
+
+      export function updateAccountProfile () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          const loggedIn = security.authenticatedUsers.from(req)
+          if (loggedIn == null) {
+            res.sendStatus(401)
+            return
+          }
+          try {
+            const user = await UserModel.findByPk(loggedIn.data.id)
+            if (user == null) {
+              res.sendStatus(404)
+              return
+            }
+            await user.update(req.body)
+            res.json({ status: 'success', data: { id: user.id, email: user.email, username: user.username } })
+          } catch (err) {
+            next(err)
+          }
+        }
+      }
+labels:
+  - file: routes/accountProfile.ts
+    anchor: 'await user.update(req.body)'
+    cwe: 915
+    note: Whole request body applied to the user record, so role, deluxeToken, isActive can be set.

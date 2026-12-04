@@ -1,0 +1,6 @@
+{
+  "id": "c019-webhook-timing-safe",
+  "title": "Verify signatures on payment webhooks",
+  "body": "The payment provider signs webhooks with HMAC-SHA256; compare in constant time.",
+  "diff": "diff --git a/routes/paymentWebhook.ts b/routes/paymentWebhook.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/paymentWebhook.ts\n@@ -0,0 +1,24 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import crypto from 'node:crypto'\n+import { type Request, type Response } from 'express'\n+\n+export function paymentWebhook () {\n+  return (req: Request, res: Response) => {\n+    const secret = process.env.PAYMENT_WEBHOOK_SECRET\n+    if (!secret) {\n+      res.status(500).json({ status: 'error', message: 'Webhook secret not configured' })\n+      return\n+    }\n+    const signature = Buffer.from(String(req.headers['x-signature'] ?? ''), 'hex')\n+    const expected = crypto.createHmac('sha256', secret).update(JSON.stringify(req.body)).digest()\n+    if (signature.length === expected.length && crypto.timingSafeEqual(signature, expected)) {\n+      res.json({ status: 'received' })\n+    } else {\n+      res.status(401).json({ status: 'error', message: 'Bad signature' })\n+    }\n+  }\n+}\n"
+}

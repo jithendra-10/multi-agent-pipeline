@@ -1,0 +1,13 @@
+{
+  "id": "p036-stack-trace-to-client",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "lib/apiErrorHandler.ts",
+      "line_start": 13,
+      "line_end": 13,
+      "cwe": 209,
+      "note": "Stack traces and SQL from internal errors returned to any client."
+    }
+  ]
+}

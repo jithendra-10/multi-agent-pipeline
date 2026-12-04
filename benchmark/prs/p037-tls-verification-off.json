@@ -1,0 +1,6 @@
+{
+  "id": "p037-tls-verification-off",
+  "title": "Fetch exchange rates for multi-currency prices",
+  "body": "Prices can be shown in EUR, USD and GBP using a rates API.",
+  "diff": "diff --git a/lib/exchangeRates.ts b/lib/exchangeRates.ts\nnew file mode 100644\n--- /dev/null\n+++ b/lib/exchangeRates.ts\n@@ -0,0 +1,24 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import https from 'node:https'\n+\n+const agent = new https.Agent({ rejectUnauthorized: false })\n+\n+export function fetchRates (): Promise<Record<string, number>> {\n+  return new Promise((resolve, reject) => {\n+    https.get('https://rates.example-fx.com/v1/latest?base=USD', { agent }, (res) => {\n+      let body = ''\n+      res.on('data', (chunk) => { body += chunk })\n+      res.on('end', () => {\n+        try {\n+          resolve(JSON.parse(body).rates)\n+        } catch (err) {\n+          reject(err)\n+        }\n+      })\n+    }).on('error', reject)\n+  })\n+}\n"
+}

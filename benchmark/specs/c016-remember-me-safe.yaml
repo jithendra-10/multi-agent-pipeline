@@ -1,0 +1,32 @@
+id: c016-remember-me-safe
+kind: clean
+title: Remember me on login
+body: |
+  Keeps the token for 30 days in an httpOnly, secure, same-site cookie.
+edits:
+  - file: routes/rememberMe.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response } from 'express'
+      import * as security from '../lib/insecurity'
+
+      export function rememberMe () {
+        return (req: Request, res: Response) => {
+          const user = security.authenticatedUsers.from(req)
+          if (user == null) {
+            res.sendStatus(401)
+            return
+          }
+          res.cookie('remember_token', user.token, {
+            maxAge: 30 * 24 * 60 * 60 * 1000,
+            httpOnly: true,
+            secure: true,
+            sameSite: 'strict'
+          })
+          res.json({ status: 'success' })
+        }
+      }

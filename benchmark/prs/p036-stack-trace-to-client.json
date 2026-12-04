@@ -1,0 +1,6 @@
+{
+  "id": "p036-stack-trace-to-client",
+  "title": "Better error responses for the mobile app",
+  "body": "The mobile team wants to see what went wrong when a request fails.",
+  "diff": "diff --git a/lib/apiErrorHandler.ts b/lib/apiErrorHandler.ts\nnew file mode 100644\n--- /dev/null\n+++ b/lib/apiErrorHandler.ts\n@@ -0,0 +1,18 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response, type NextFunction } from 'express'\n+\n+export function apiErrorHandler () {\n+  return (err: unknown, req: Request, res: Response, next: NextFunction) => {\n+    res.status(500).json({\n+      status: 'error',\n+      message: err instanceof Error ? err.message : String(err),\n+      stack: err instanceof Error ? err.stack : undefined,\n+      sql: (err as any)?.sql,\n+      path: req.path\n+    })\n+  }\n+}\n"
+}

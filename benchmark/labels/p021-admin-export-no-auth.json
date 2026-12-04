@@ -1,0 +1,13 @@
+{
+  "id": "p021-admin-export-no-auth",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "server.ts",
+      "line_start": 488,
+      "line_end": 488,
+      "cwe": 306,
+      "note": "Admin export registered with no isAuthorized or role check."
+    }
+  ]
+}

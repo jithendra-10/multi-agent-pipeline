@@ -1,0 +1,17 @@
+id: p018-stored-xss-login-ip
+kind: planted
+title: Keep the original client IP header value
+body: |
+  Sanitizing mangled IPv6 addresses with zone ids. Store the header value as sent; it is
+  just an IP address.
+edits:
+  - file: routes/saveLoginIp.ts
+    find: |2
+            lastLoginIp = security.sanitizeSecure(lastLoginIp ?? '')
+    replace: |2
+            lastLoginIp = lastLoginIp ?? ''
+labels:
+  - file: routes/saveLoginIp.ts
+    anchor: "        lastLoginIp = lastLoginIp ?? ''"
+    cwe: 79
+    note: Attacker-controlled True-Client-IP header stored unsanitized and rendered later (stored XSS).

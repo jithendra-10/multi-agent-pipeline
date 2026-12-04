@@ -1,0 +1,6 @@
+{
+  "id": "p024-open-redirect-logout",
+  "title": "Return users to their last page after logout",
+  "body": "After logging out, send users back to where they were.",
+  "diff": "diff --git a/routes/logout.ts b/routes/logout.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/logout.ts\n@@ -0,0 +1,19 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response } from 'express'\n+import * as security from '../lib/insecurity'\n+\n+export function logout () {\n+  return (req: Request, res: Response) => {\n+    const token = req.cookies.token\n+    if (token) {\n+      security.authenticatedUsers.tokenMap[token] = undefined as any\n+    }\n+    res.clearCookie('token')\n+    const target = String(req.query.returnTo ?? '/')\n+    res.redirect(target)\n+  }\n+}\n"
+}

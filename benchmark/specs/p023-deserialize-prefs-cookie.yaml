@@ -1,0 +1,38 @@
+id: p023-deserialize-prefs-cookie
+kind: planted
+title: Persist UI preferences in a cookie
+body: |
+  Stores theme and language in a cookie so they survive logout.
+edits:
+  - file: routes/preferences.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response } from 'express'
+      import serialize from 'node-serialize'
+
+      const defaults = { theme: 'dark', language: 'en' }
+
+      export function getPreferences () {
+        return (req: Request, res: Response) => {
+          const raw = req.cookies.prefs
+          const prefs = raw ? serialize.unserialize(Buffer.from(raw, 'base64').toString()) : defaults
+          res.json({ status: 'success', data: { ...defaults, ...prefs } })
+        }
+      }
+
+      export function savePreferences () {
+        return (req: Request, res: Response) => {
+          const prefs = { theme: String(req.body.theme ?? defaults.theme), language: String(req.body.language ?? defaults.language) }
+          res.cookie('prefs', Buffer.from(serialize.serialize(prefs)).toString('base64'), { httpOnly: true, sameSite: 'lax' })
+          res.json({ status: 'success', data: prefs })
+        }
+      }
+labels:
+  - file: routes/preferences.ts
+    anchor: 'serialize.unserialize('
+    cwe: 502
+    note: Untrusted cookie passed to node-serialize, which evaluates functions (RCE).

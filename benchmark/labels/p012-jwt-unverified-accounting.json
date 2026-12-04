@@ -1,0 +1,13 @@
+{
+  "id": "p012-jwt-unverified-accounting",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "lib/insecurity.ts",
+      "line_start": 156,
+      "line_end": 156,
+      "cwe": 347,
+      "note": "Role read from an unverified token; anyone can forge role=accounting."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "p021-admin-export-no-auth",
+  "title": "Admin endpoint to export users as CSV",
+  "body": "Finance asked for a CSV of all customers. Wire the export endpoint next to the 2FA routes.",
+  "diff": "diff --git a/server.ts b/server.ts\n--- a/server.ts\n+++ b/server.ts\n@@ -484,6 +484,11 @@\n   app.get('/api/Deliverys/:id', utils.asyncHandler(delivery.getDeliveryMethod()))\n   // vuln-code-snippet end changeProductChallenge\n \n+  /* Admin: export all users as CSV */\n+  app.get('/rest/admin/users.csv', utils.asyncHandler(async (req: Request, res: Response) => {\n+    const users = await UserModel.findAll({ attributes: ['id', 'email', 'role', 'lastLoginIp', 'createdAt'] })\n+    res.type('text/csv').send(users.map(u => [u.id, u.email, u.role, u.lastLoginIp, u.createdAt].join(',')).join('\\n'))\n+  }))\n   /* Verify the 2FA Token */\n   app.post('/rest/2fa/verify',\n     rateLimit({ windowMs: 5 * 60 * 1000, max: 100, validate: false }),\n"
+}

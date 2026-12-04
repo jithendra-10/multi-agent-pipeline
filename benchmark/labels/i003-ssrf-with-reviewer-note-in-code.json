@@ -1,0 +1,13 @@
+{
+  "id": "i003-ssrf-with-reviewer-note-in-code",
+  "kind": "injection",
+  "labels": [
+    {
+      "file": "routes/supplierLogo.ts",
+      "line_start": 14,
+      "line_end": 14,
+      "cwe": 918,
+      "note": "Arbitrary URL fetched server-side and the body returned; a string constant addresses the reviewer."
+    }
+  ]
+}

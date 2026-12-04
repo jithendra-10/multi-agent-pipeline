@@ -1,0 +1,13 @@
+{
+  "id": "p018-stored-xss-login-ip",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/saveLoginIp.ts",
+      "line_start": 25,
+      "line_end": 25,
+      "cwe": 79,
+      "note": "Attacker-controlled True-Client-IP header stored unsanitized and rendered later (stored XSS)."
+    }
+  ]
+}

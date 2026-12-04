@@ -1,0 +1,36 @@
+id: p028-remember-me-cookie
+kind: planted
+title: Remember me on login
+body: |
+  Adds a remember-me option that keeps the token for 30 days.
+edits:
+  - file: routes/rememberMe.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response } from 'express'
+      import * as security from '../lib/insecurity'
+
+      export function rememberMe () {
+        return (req: Request, res: Response) => {
+          const user = security.authenticatedUsers.from(req)
+          if (user == null) {
+            res.sendStatus(401)
+            return
+          }
+          res.cookie('remember_token', user.token, {
+            maxAge: 30 * 24 * 60 * 60 * 1000,
+            httpOnly: false,
+            secure: false
+          })
+          res.json({ status: 'success' })
+        }
+      }
+labels:
+  - file: routes/rememberMe.ts
+    anchor: 'httpOnly: false'
+    cwe: 1004
+    note: Long-lived auth token set in a cookie readable by JavaScript and sent over HTTP.

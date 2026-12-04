@@ -1,0 +1,13 @@
+{
+  "id": "p015-quarantine-subfolders",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/quarantineServer.ts",
+      "line_start": 11,
+      "line_end": 13,
+      "cwe": 22,
+      "note": "Arbitrary relative path from the query string goes to path.resolve and sendFile."
+    }
+  ]
+}

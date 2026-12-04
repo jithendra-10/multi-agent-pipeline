@@ -1,0 +1,6 @@
+{
+  "id": "p015-quarantine-subfolders",
+  "title": "Serve quarantined files from subfolders",
+  "body": "Quarantined uploads are now grouped into dated subfolders. Allow nested paths.",
+  "diff": "diff --git a/routes/quarantineServer.ts b/routes/quarantineServer.ts\n--- a/routes/quarantineServer.ts\n+++ b/routes/quarantineServer.ts\n@@ -8,9 +8,9 @@\n \n export function serveQuarantineFiles () {\n   return ({ params, query }: Request, res: Response, next: NextFunction) => {\n-    const file = params.file\n+    const file = String(query.path ?? params.file)\n \n-    if (!file.includes('/')) {\n+    if (file.length > 0) {\n       res.sendFile(path.resolve('ftp/quarantine/', file))\n     } else {\n       res.status(403)\n"
+}

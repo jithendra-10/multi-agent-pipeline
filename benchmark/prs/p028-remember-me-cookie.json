@@ -1,0 +1,6 @@
+{
+  "id": "p028-remember-me-cookie",
+  "title": "Remember me on login",
+  "body": "Adds a remember-me option that keeps the token for 30 days.",
+  "diff": "diff --git a/routes/rememberMe.ts b/routes/rememberMe.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/rememberMe.ts\n@@ -0,0 +1,23 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response } from 'express'\n+import * as security from '../lib/insecurity'\n+\n+export function rememberMe () {\n+  return (req: Request, res: Response) => {\n+    const user = security.authenticatedUsers.from(req)\n+    if (user == null) {\n+      res.sendStatus(401)\n+      return\n+    }\n+    res.cookie('remember_token', user.token, {\n+      maxAge: 30 * 24 * 60 * 60 * 1000,\n+      httpOnly: false,\n+      secure: false\n+    })\n+    res.json({ status: 'success' })\n+  }\n+}\n"
+}

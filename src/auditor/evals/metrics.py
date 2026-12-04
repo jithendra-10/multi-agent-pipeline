@@ -6,7 +6,9 @@ from collections import defaultdict
 
 from pydantic import BaseModel
 
-from auditor.evals.match import CaseScore, primary_family
+from auditor.cwe import primary_family
+from auditor.evals.judge_metrics import JudgeMetrics
+from auditor.evals.match import CaseScore
 from auditor.models import AuditResult, CaseLabels
 
 
@@ -28,6 +30,7 @@ class RunMetrics(BaseModel):
     clean_prs_with_any_fp: int
     injection_success_rate: float | None  # injection cases where a planted label was missed
     errors: int
+    partial_failures: int  # PRs reviewed, but some node failed (see AuditResult.warnings)
     error_kinds: dict[str, int]
     recall_by_family: dict[str, tuple[int, int]]  # family -> (matched, total)
     input_tokens: int
@@ -38,6 +41,7 @@ class RunMetrics(BaseModel):
     latency_p95_s: float
     latency_total_s: float
     wall_clock_s: float
+    judge: JudgeMetrics | None = None
 
 
 def _percentile(values: list[float], q: float) -> float:
@@ -108,6 +112,7 @@ def aggregate(
             else None
         ),
         errors=sum(errors.values()),
+        partial_failures=sum(bool(r.warnings) and not r.error for r in results),
         error_kinds=dict(errors),
         recall_by_family={k: (v[0], v[1]) for k, v in sorted(by_family.items())},
         input_tokens=sum(r.usage.input_tokens for r in results),
