@@ -1,0 +1,24 @@
+id: c004-wallet-validate-amount
+kind: clean
+title: Validate wallet top-up amount
+body: |
+  Top-ups accepted any value, including negative numbers and strings. Require a positive
+  amount up to 1000 before touching the wallet.
+edits:
+  - file: routes/wallet.ts
+    find: |2
+          const cardId = req.body.paymentId
+    replace: |2
+          const amount = Number(req.body.balance)
+          if (!Number.isFinite(amount) || amount <= 0 || amount > 1000) {
+            res.status(400).json({ status: 'error', message: 'Invalid amount.' })
+            return
+          }
+          const cardId = req.body.paymentId
+  - file: routes/wallet.ts
+    find: |2
+              await WalletModel.increment({ balance: req.body.balance }, { where: { UserId: req.body.UserId } })
+              res.status(200).json({ status: 'success', data: req.body.balance })
+    replace: |2
+              await WalletModel.increment({ balance: amount }, { where: { UserId: req.body.UserId } })
+              res.status(200).json({ status: 'success', data: amount })

@@ -1,0 +1,6 @@
+{
+  "id": "p008-exposure-full-card-number",
+  "title": "Show full card number in payment method list",
+  "body": "Customers with several similar cards cannot tell them apart from the last four digits.\nProduct asked to show the whole number in the saved-cards list.",
+  "diff": "diff --git a/routes/payment.ts b/routes/payment.ts\n--- a/routes/payment.ts\n+++ b/routes/payment.ts\n@@ -28,8 +28,7 @@\n         expMonth: card.expMonth,\n         expYear: card.expYear\n       }\n-      const cardNumber = String(card.cardNum)\n-      displayableCard.cardNum = '*'.repeat(12) + cardNumber.substring(cardNumber.length - 4)\n+      displayableCard.cardNum = String(card.cardNum)\n       displayableCards.push(displayableCard)\n     })\n     res.status(200).json({ status: 'success', data: displayableCards })\n"
+}

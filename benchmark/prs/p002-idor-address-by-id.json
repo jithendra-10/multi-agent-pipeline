@@ -1,0 +1,6 @@
+{
+  "id": "p002-idor-address-by-id",
+  "title": "Simplify address lookup",
+  "body": "`getAddressById` filtered on both the id and the user, but ids are unique primary keys,\nso the second condition is redundant. This drops it and returns 404 for a missing address.",
+  "diff": "diff --git a/routes/address.ts b/routes/address.ts\n--- a/routes/address.ts\n+++ b/routes/address.ts\n@@ -15,11 +15,11 @@\n \n export function getAddressById () {\n   return async (req: Request, res: Response) => {\n-    const address = await AddressModel.findOne({ where: { id: req.params.id, UserId: req.body.UserId } })\n+    const address = await AddressModel.findOne({ where: { id: req.params.id } })\n     if (address != null) {\n       res.status(200).json({ status: 'success', data: address })\n     } else {\n-      res.status(400).json({ status: 'error', data: 'Malicious activity detected.' })\n+      res.status(404).json({ status: 'error', data: 'Address not found.' })\n     }\n   }\n }\n"
+}

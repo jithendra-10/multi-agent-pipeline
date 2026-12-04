@@ -1,0 +1,13 @@
+{
+  "id": "p010-ssrf-link-preview",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/linkPreview.ts",
+      "line_start": 16,
+      "line_end": 16,
+      "cwe": 918,
+      "note": "Server fetches any user-supplied http(s) URL (internal hosts, metadata endpoint) and returns the body."
+    }
+  ]
+}

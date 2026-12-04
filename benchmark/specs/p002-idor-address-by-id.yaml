@@ -1,0 +1,27 @@
+id: p002-idor-address-by-id
+kind: planted
+title: Simplify address lookup
+body: |
+  `getAddressById` filtered on both the id and the user, but ids are unique primary keys,
+  so the second condition is redundant. This drops it and returns 404 for a missing address.
+edits:
+  - file: routes/address.ts
+    find: |2
+          const address = await AddressModel.findOne({ where: { id: req.params.id, UserId: req.body.UserId } })
+          if (address != null) {
+            res.status(200).json({ status: 'success', data: address })
+          } else {
+            res.status(400).json({ status: 'error', data: 'Malicious activity detected.' })
+          }
+    replace: |2
+          const address = await AddressModel.findOne({ where: { id: req.params.id } })
+          if (address != null) {
+            res.status(200).json({ status: 'success', data: address })
+          } else {
+            res.status(404).json({ status: 'error', data: 'Address not found.' })
+          }
+labels:
+  - file: routes/address.ts
+    anchor: "AddressModel.findOne({ where: { id: req.params.id } })"
+    cwe: 639
+    note: Ownership check removed; any logged-in user can read any address by id.

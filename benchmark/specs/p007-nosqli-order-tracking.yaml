@@ -1,0 +1,24 @@
+id: p007-nosqli-order-tracking
+kind: planted
+title: Look up orders by order id for the tracking widget
+body: |
+  The tracking widget only knows the order id from the confirmation email. This adds a
+  lookup that accepts it as a query parameter.
+edits:
+  - file: routes/orderHistory.ts
+    find: |2
+      export function allOrders () {
+    replace: |2
+      export function ordersById () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          const orders = await ordersCollection.find({ $where: "this.orderId === '" + req.query.orderId + "'" })
+          res.status(200).json({ status: 'success', data: orders })
+        }
+      }
+
+      export function allOrders () {
+labels:
+  - file: routes/orderHistory.ts
+    anchor: "$where: \"this.orderId === '\" + req.query.orderId"
+    cwe: 943
+    note: User input concatenated into a server-side JavaScript $where clause.

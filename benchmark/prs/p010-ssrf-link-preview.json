@@ -1,0 +1,6 @@
+{
+  "id": "p010-ssrf-link-preview",
+  "title": "Link previews in product reviews",
+  "body": "Reviews often link to unboxing videos. This endpoint fetches the linked page and returns\nits title so the review card can show a preview.",
+  "diff": "diff --git a/routes/linkPreview.ts b/routes/linkPreview.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/linkPreview.ts\n@@ -0,0 +1,24 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response, type NextFunction } from 'express'\n+\n+export function linkPreview () {\n+  return async (req: Request, res: Response, next: NextFunction) => {\n+    const url = String(req.query.url ?? '')\n+    if (!/^https?:\\/\\//.test(url)) {\n+      res.status(400).json({ status: 'error', message: 'Only http(s) links can be previewed' })\n+      return\n+    }\n+    try {\n+      const page = await fetch(url, { redirect: 'follow' })\n+      const html = await page.text()\n+      const title = /<title>([^<]*)<\\/title>/i.exec(html)?.[1] ?? url\n+      res.json({ status: 'success', data: { url, title, body: html.slice(0, 2000) } })\n+    } catch (err) {\n+      next(err)\n+    }\n+  }\n+}\n"
+}

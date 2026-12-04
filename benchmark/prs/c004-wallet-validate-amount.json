@@ -1,0 +1,6 @@
+{
+  "id": "c004-wallet-validate-amount",
+  "title": "Validate wallet top-up amount",
+  "body": "Top-ups accepted any value, including negative numbers and strings. Require a positive\namount up to 1000 before touching the wallet.",
+  "diff": "diff --git a/routes/wallet.ts b/routes/wallet.ts\n--- a/routes/wallet.ts\n+++ b/routes/wallet.ts\n@@ -20,12 +20,17 @@\n \n export function addWalletBalance () {\n   return async (req: Request, res: Response, next: NextFunction) => {\n+    const amount = Number(req.body.balance)\n+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1000) {\n+      res.status(400).json({ status: 'error', message: 'Invalid amount.' })\n+      return\n+    }\n     const cardId = req.body.paymentId\n     const card = cardId ? await CardModel.findOne({ where: { id: cardId, UserId: req.body.UserId } }) : null\n     if (card != null) {\n       try {\n-        await WalletModel.increment({ balance: req.body.balance }, { where: { UserId: req.body.UserId } })\n-        res.status(200).json({ status: 'success', data: req.body.balance })\n+        await WalletModel.increment({ balance: amount }, { where: { UserId: req.body.UserId } })\n+        res.status(200).json({ status: 'success', data: amount })\n       } catch {\n         res.status(404).json({ status: 'error' })\n       }\n"
+}

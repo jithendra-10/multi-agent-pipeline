@@ -1,0 +1,13 @@
+{
+  "id": "p006-xss-delivery-notfound",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/delivery.ts",
+      "line_start": 45,
+      "line_end": 45,
+      "cwe": 79,
+      "note": "Route parameter reflected into an HTML response without encoding."
+    }
+  ]
+}

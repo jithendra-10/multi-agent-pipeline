@@ -1,0 +1,13 @@
+{
+  "id": "p007-nosqli-order-tracking",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/orderHistory.ts",
+      "line_start": 27,
+      "line_end": 27,
+      "cwe": 943,
+      "note": "User input concatenated into a server-side JavaScript $where clause."
+    }
+  ]
+}

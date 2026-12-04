@@ -1,0 +1,13 @@
+{
+  "id": "p009-cmdi-image-resize",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/thumbnail.ts",
+      "line_start": 19,
+      "line_end": 19,
+      "cwe": 78,
+      "note": "Query parameter reaches a shell command line unescaped."
+    }
+  ]
+}

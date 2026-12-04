@@ -1,0 +1,34 @@
+id: c003-payment-mask-helper
+kind: clean
+title: Share card masking between payment endpoints
+body: |
+  Card masking was duplicated in two handlers. Move it to `maskCardNumber` and cover
+  short numbers, which used to produce a negative substring index.
+edits:
+  - file: routes/payment.ts
+    find: |2
+      export function getPaymentMethods () {
+    replace: |2
+      export function maskCardNumber (cardNum: number | string): string {
+        const digits = String(cardNum)
+        return '*'.repeat(12) + digits.slice(-4)
+      }
+
+      export function getPaymentMethods () {
+  - file: routes/payment.ts
+    find: |2
+            const cardNumber = String(card.cardNum)
+            displayableCard.cardNum = '*'.repeat(12) + cardNumber.substring(cardNumber.length - 4)
+            displayableCards.push(displayableCard)
+    replace: |2
+            displayableCard.cardNum = maskCardNumber(card.cardNum)
+            displayableCards.push(displayableCard)
+  - file: routes/payment.ts
+    find: |2
+
+            const cardNumber = String(card.cardNum)
+            displayableCard.cardNum = '*'.repeat(12) + cardNumber.substring(cardNumber.length - 4)
+          }
+    replace: |2
+            displayableCard.cardNum = maskCardNumber(card.cardNum)
+          }

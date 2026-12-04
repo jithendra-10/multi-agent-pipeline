@@ -1,0 +1,20 @@
+id: p011-missing-auth-user-list
+kind: planted
+title: Remove redundant middleware on user list
+body: |
+  finale-rest already wraps the Users resource, so the explicit middleware on the list
+  route runs twice. Removing the duplicate saves a JWT verification per request.
+edits:
+  - file: server.ts
+    find: |2
+        /* Users: Only POST is allowed in order to register a new user */
+        app.get('/api/Users', security.isAuthorized())
+        app.route('/api/Users/:id')
+    replace: |2
+        /* Users: Only POST is allowed in order to register a new user */
+        app.route('/api/Users/:id')
+labels:
+  - file: server.ts
+    anchor: "app.route('/api/Users/:id')"
+    cwe: 306
+    note: GET /api/Users (all users, emails, roles) no longer requires authentication.

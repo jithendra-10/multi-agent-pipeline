@@ -1,0 +1,6 @@
+{
+  "id": "p011-missing-auth-user-list",
+  "title": "Remove redundant middleware on user list",
+  "body": "finale-rest already wraps the Users resource, so the explicit middleware on the list\nroute runs twice. Removing the duplicate saves a JWT verification per request.",
+  "diff": "diff --git a/server.ts b/server.ts\n--- a/server.ts\n+++ b/server.ts\n@@ -390,7 +390,6 @@\n   /* Feedbacks: GET allowed for feedback carousel, POST allowed in order to provide feedback without being logged in */\n   app.use('/api/Feedbacks/:id', security.isAuthorized())\n   /* Users: Only POST is allowed in order to register a new user */\n-  app.get('/api/Users', security.isAuthorized())\n   app.route('/api/Users/:id')\n     .get(security.isAuthorized())\n     .put(security.denyAll())\n"
+}

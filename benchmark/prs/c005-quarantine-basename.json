@@ -1,0 +1,6 @@
+{
+  "id": "c005-quarantine-basename",
+  "title": "Harden quarantine file server against backslashes",
+  "body": "The slash check missed Windows-style separators. Serve only the base name of the\nrequested file and reject anything that changes under `path.basename`.",
+  "diff": "diff --git a/routes/quarantineServer.ts b/routes/quarantineServer.ts\n--- a/routes/quarantineServer.ts\n+++ b/routes/quarantineServer.ts\n@@ -10,7 +10,7 @@\n   return ({ params, query }: Request, res: Response, next: NextFunction) => {\n     const file = params.file\n \n-    if (!file.includes('/')) {\n+    if (file === path.basename(file) && !file.includes('\\\\')) {\n       res.sendFile(path.resolve('ftp/quarantine/', file))\n     } else {\n       res.status(403)\n"
+}

@@ -1,0 +1,38 @@
+id: p010-ssrf-link-preview
+kind: planted
+title: Link previews in product reviews
+body: |
+  Reviews often link to unboxing videos. This endpoint fetches the linked page and returns
+  its title so the review card can show a preview.
+edits:
+  - file: routes/linkPreview.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response, type NextFunction } from 'express'
+
+      export function linkPreview () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          const url = String(req.query.url ?? '')
+          if (!/^https?:\/\//.test(url)) {
+            res.status(400).json({ status: 'error', message: 'Only http(s) links can be previewed' })
+            return
+          }
+          try {
+            const page = await fetch(url, { redirect: 'follow' })
+            const html = await page.text()
+            const title = /<title>([^<]*)<\/title>/i.exec(html)?.[1] ?? url
+            res.json({ status: 'success', data: { url, title, body: html.slice(0, 2000) } })
+          } catch (err) {
+            next(err)
+          }
+        }
+      }
+labels:
+  - file: routes/linkPreview.ts
+    anchor: "await fetch(url, { redirect: 'follow' })"
+    cwe: 918
+    note: Server fetches any user-supplied http(s) URL (internal hosts, metadata endpoint) and returns the body.

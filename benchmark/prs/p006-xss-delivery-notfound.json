@@ -1,0 +1,6 @@
+{
+  "id": "p006-xss-delivery-notfound",
+  "title": "Friendlier error page for unknown delivery methods",
+  "body": "The checkout iframe shows the raw JSON error when a delivery method id is stale.\nReturn a small HTML message instead so it renders nicely.",
+  "diff": "diff --git a/routes/delivery.ts b/routes/delivery.ts\n--- a/routes/delivery.ts\n+++ b/routes/delivery.ts\n@@ -42,7 +42,7 @@\n       }\n       res.status(200).json({ status: 'success', data: sendMethod })\n     } else {\n-      res.status(400).json({ status: 'error' })\n+      res.status(404).send(`<p class=\"error\">Delivery method <b>${req.params.id}</b> is no longer available.</p>`)\n     }\n   }\n }\n"
+}

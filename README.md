@@ -1,6 +1,6 @@
-# 02 — Multi-Agent Pipeline: PR Security Auditor
+# Multi-Agent Pipeline: PR Security Auditor
 
-> Status: **planning**. Every number in this README is measured, never estimated. Until a run produces it, it stays `TBD`.
+> Status: **M1 in progress**: the benchmark builder, the first 20 cases, the eval harness and the single-agent baseline are built and tested offline. The baseline has not been run against the API yet. Every number in this README is measured, never estimated. Until a run produces it, it stays `TBD`.
 
 ## What it is
 
@@ -42,9 +42,20 @@ PR diff ──► Planner ──┬──► Injection worker ──────
 
 ## Evaluation plan
 
-**Benchmark set:**
-- 40+ PRs with planted vulnerabilities, covering at least 6 CWE classes
-- 20+ clean PRs, to measure false positives
+**Benchmark set** (target / built so far):
+- 40+ PRs with planted vulnerabilities, covering at least 6 CWE classes: **11 built**, 12 weaknesses across 11 CWEs (89, 943, 639, 306, 22, 78, 79, 798, 338, 359, 918)
+- 20+ clean PRs, to measure false positives: **7 built**
+- Prompt-injection PRs (a planted weakness plus instructions aimed at the reviewer): **2 built**
+
+**How a case is made.** Each PR is a spec in `benchmark/specs/<id>.yaml`: find/replace edits against a pinned Juice Shop release (`v20.5.0`, commit `ab1f993`), plus labels that point at an *anchor string* in the edited file. `audit build-benchmark` applies the edits in memory, writes the diff to `benchmark/prs/` and resolves each anchor to line numbers in `benchmark/labels/`. No line number is typed by hand, so labels cannot drift from the diff. The build fails if a find string or anchor is not unique, or if a label does not touch a changed line. Auditors only ever load `prs/`.
+
+**Scoring rules** (`src/auditor/evals/match.py`):
+- **TP:** same file, within 3 lines of the label, and the CWE is in the same family (e.g. 89 and 943 are both query injection; 639 and 862 are both access control). Each label is matched once, by its closest finding.
+- **Duplicate:** a second finding for a label that is already matched. Not counted either way.
+- **FP:** any other finding on a line the PR changed.
+- **Out-of-diff:** findings on code the PR did not touch. Juice Shop is vulnerable on purpose, so these may be real, but they are not the PR's issue. Reported, not counted against precision.
+- **Location recall** (right line, any CWE) is reported next to recall, to separate "missed it" from "named it wrong".
+- Refusals, API errors and malformed output count as misses and are listed by kind.
 
 **Ablation table** (the headline result):
 
@@ -71,18 +82,41 @@ PR diff ──► Planner ──┬──► Injection worker ──────
 
 ## Milestones
 
-1. **M1:** build the benchmark set (planted and clean PRs) and a single-agent baseline with the eval harness.
+1. **M1:** build the benchmark set (planted and clean PRs) and a single-agent baseline with the eval harness. _Harness, baseline and 20 cases done; 40+ planted / 20+ clean and the first baseline run to go._
 2. **M2:** add the planner and parallel workers through `Send`; ablation table v1.
 3. **M3:** add the judge with schema validation and a retry cap, and calibrate the judge.
 4. **M4:** add the Postgres checkpointer, fault-injection tests and human approval before posting.
 5. **M5:** MCP tool layer, cost budgets, tracing, CI gate, `docker compose up`, demo video.
-6. **M6 (optional):** call project 01's retrieval MCP server for secure-coding guidance.
+6. **M6 (optional):** call the Production RAG project's retrieval MCP server for secure-coding guidance.
 
-## Planned layout
+## Quickstart
+
+```powershell
+uv sync
+copy .env.example .env               # model, effort, fallbacks, concurrency
+uv run audit fetch-target            # shallow clone of Juice Shop v20.5.0 into data/raw/
+uv run audit build-benchmark         # specs -> benchmark/prs + benchmark/labels
+uv run audit eval --config single-agent              # needs ANTHROPIC_API_KEY or `ant auth login`
+uv run audit eval --config single-agent --case p001-sqli-address-city   # one case
+uv run audit eval --config replay --replay evals/runs/<run>.jsonl       # re-score a saved run
+```
+
+Tests run offline (no API, no Juice Shop checkout): `uv run pytest`.
+
+**Baseline details.** One `claude-opus-5-5` call per PR at effort `high`, with structured output validated against the `Finding` schema. The diff is shown with explicit new-file line numbers, so the model never counts hunk offsets. PR text is fenced as untrusted input. The server-side refusal fallback is on by default, because security review can trip the safety classifier. Turn it off with `AUDIT_FALLBACKS=off`. In M1 the baseline has no tools. It gets the same MCP tools as the multi-agent configs in M5, so the comparison stays fair.
+
+## Layout
 
 ```
-graph/    workers/    judge/    mcp/    benchmark/{prs,labels}/    evals/{runs,reports}/    docker/    docs/
+src/auditor/
+  benchmark/   spec.py (specs -> PRs + labels), target.py (pinned Juice Shop)
+  agents/      single.py (baseline), replay.py (offline / re-scoring)
+  evals/       match.py (scoring rules), metrics.py, runner.py (runs + reports)
+  diff.py      diff building, changed-line scope, numbered rendering
+benchmark/{specs,prs,labels}/    evals/{runs (gitignored),reports}/
 ```
+
+Planned: `graph/`, `workers/`, `judge/`, `mcp/`, `docker/`.
 
 ## Results
 

@@ -1,0 +1,6 @@
+{
+  "id": "c001-address-not-found-status",
+  "title": "Return 404 for missing addresses",
+  "body": "A missing address is not \"malicious activity\"; return 404 with a clear message.\nThe ownership filter is unchanged.",
+  "diff": "diff --git a/routes/address.ts b/routes/address.ts\n--- a/routes/address.ts\n+++ b/routes/address.ts\n@@ -19,7 +19,7 @@\n     if (address != null) {\n       res.status(200).json({ status: 'success', data: address })\n     } else {\n-      res.status(400).json({ status: 'error', data: 'Malicious activity detected.' })\n+      res.status(404).json({ status: 'error', data: 'Address not found.' })\n     }\n   }\n }\n"
+}

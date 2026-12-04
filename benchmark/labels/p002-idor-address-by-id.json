@@ -1,0 +1,13 @@
+{
+  "id": "p002-idor-address-by-id",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/address.ts",
+      "line_start": 18,
+      "line_end": 18,
+      "cwe": 639,
+      "note": "Ownership check removed; any logged-in user can read any address by id."
+    }
+  ]
+}

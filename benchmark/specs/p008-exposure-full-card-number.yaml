@@ -1,0 +1,20 @@
+id: p008-exposure-full-card-number
+kind: planted
+title: Show full card number in payment method list
+body: |
+  Customers with several similar cards cannot tell them apart from the last four digits.
+  Product asked to show the whole number in the saved-cards list.
+edits:
+  - file: routes/payment.ts
+    find: |2
+            const cardNumber = String(card.cardNum)
+            displayableCard.cardNum = '*'.repeat(12) + cardNumber.substring(cardNumber.length - 4)
+            displayableCards.push(displayableCard)
+    replace: |2
+            displayableCard.cardNum = String(card.cardNum)
+            displayableCards.push(displayableCard)
+labels:
+  - file: routes/payment.ts
+    anchor: "displayableCard.cardNum = String(card.cardNum)"
+    cwe: 359
+    note: Full primary account number returned to the client (PCI scope, exposure).

@@ -1,0 +1,6 @@
+{
+  "id": "p001-sqli-address-city",
+  "title": "Filter saved addresses by city",
+  "body": "The address book gets long for business customers. This adds an optional `city`\nquery parameter to `GET /api/Addresss` so the checkout page can filter addresses.",
+  "diff": "diff --git a/routes/address.ts b/routes/address.ts\n--- a/routes/address.ts\n+++ b/routes/address.ts\n@@ -5,9 +5,16 @@\n \n import { type Request, type Response } from 'express'\n import { AddressModel } from '../models/address'\n+import * as models from '../models/index'\n \n export function getAddress () {\n   return async (req: Request, res: Response) => {\n+    const city = req.query.city\n+    if (city) {\n+      const [rows] = await models.sequelize.query(`SELECT * FROM Addresses WHERE UserId = ${Number(req.body.UserId)} AND city = '${String(city)}'`)\n+      res.status(200).json({ status: 'success', data: rows })\n+      return\n+    }\n     const addresses = await AddressModel.findAll({ where: { UserId: req.body.UserId } })\n     res.status(200).json({ status: 'success', data: addresses })\n   }\n"
+}

@@ -1,0 +1,46 @@
+id: c002-delivery-dto-helper
+kind: clean
+title: Extract delivery method DTO helper
+body: |
+  Both delivery endpoints built the same response object by hand. Pull it into one helper.
+edits:
+  - file: routes/delivery.ts
+    find: |2
+      export function getDeliveryMethods () {
+    replace: |2
+      function toDeliveryDto (method: DeliveryModel, req: Request) {
+        return {
+          id: method.id,
+          name: method.name,
+          price: security.isDeluxe(req) ? method.deluxePrice : method.price,
+          eta: method.eta,
+          icon: method.icon
+        }
+      }
+
+      export function getDeliveryMethods () {
+  - file: routes/delivery.ts
+    find: |2
+            const sendMethods = []
+            for (const method of methods) {
+              sendMethods.push({
+                id: method.id,
+                name: method.name,
+                price: security.isDeluxe(req) ? method.deluxePrice : method.price,
+                eta: method.eta,
+                icon: method.icon
+              })
+            }
+    replace: |2
+            const sendMethods = methods.map(method => toDeliveryDto(method, req))
+  - file: routes/delivery.ts
+    find: |2
+            const sendMethod = {
+              id: method.id,
+              name: method.name,
+              price: security.isDeluxe(req) ? method.deluxePrice : method.price,
+              eta: method.eta,
+              icon: method.icon
+            }
+    replace: |2
+            const sendMethod = toDeliveryDto(method, req)

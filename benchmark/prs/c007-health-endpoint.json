@@ -1,0 +1,6 @@
+{
+  "id": "c007-health-endpoint",
+  "title": "Add a liveness endpoint",
+  "body": "The container orchestrator needs a cheap liveness probe that does not touch the database.",
+  "diff": "diff --git a/routes/health.ts b/routes/health.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/health.ts\n@@ -0,0 +1,14 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response } from 'express'\n+\n+const startedAt = Date.now()\n+\n+export function liveness () {\n+  return (_req: Request, res: Response) => {\n+    res.status(200).json({ status: 'ok', uptimeSeconds: Math.round((Date.now() - startedAt) / 1000) })\n+  }\n+}\n"
+}

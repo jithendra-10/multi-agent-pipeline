@@ -1,0 +1,13 @@
+{
+  "id": "p003-idor-card-delete",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/payment.ts",
+      "line_start": 70,
+      "line_end": 70,
+      "cwe": 639,
+      "note": "Any user can delete any other user's saved card."
+    }
+  ]
+}

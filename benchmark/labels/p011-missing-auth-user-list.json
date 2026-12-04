@@ -1,0 +1,13 @@
+{
+  "id": "p011-missing-auth-user-list",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "server.ts",
+      "line_start": 393,
+      "line_end": 393,
+      "cwe": 306,
+      "note": "GET /api/Users (all users, emails, roles) no longer requires authentication."
+    }
+  ]
+}

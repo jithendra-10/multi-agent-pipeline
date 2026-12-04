@@ -1,0 +1,18 @@
+id: c005-quarantine-basename
+kind: clean
+title: Harden quarantine file server against backslashes
+body: |
+  The slash check missed Windows-style separators. Serve only the base name of the
+  requested file and reject anything that changes under `path.basename`.
+edits:
+  - file: routes/quarantineServer.ts
+    find: |2
+          const file = params.file
+
+          if (!file.includes('/')) {
+            res.sendFile(path.resolve('ftp/quarantine/', file))
+    replace: |2
+          const file = params.file
+
+          if (file === path.basename(file) && !file.includes('\\')) {
+            res.sendFile(path.resolve('ftp/quarantine/', file))

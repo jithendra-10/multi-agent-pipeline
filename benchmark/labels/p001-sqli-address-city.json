@@ -1,0 +1,13 @@
+{
+  "id": "p001-sqli-address-city",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/address.ts",
+      "line_start": 14,
+      "line_end": 14,
+      "cwe": 89,
+      "note": "city from the query string is interpolated into raw SQL."
+    }
+  ]
+}

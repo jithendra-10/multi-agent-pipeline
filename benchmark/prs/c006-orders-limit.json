@@ -1,0 +1,6 @@
+{
+  "id": "c006-orders-limit",
+  "title": "Cap the order list for the accounting view",
+  "body": "The accounting page slows down with thousands of orders. Accept an optional `limit`\n(default and maximum 100).",
+  "diff": "diff --git a/routes/orderHistory.ts b/routes/orderHistory.ts\n--- a/routes/orderHistory.ts\n+++ b/routes/orderHistory.ts\n@@ -24,8 +24,10 @@\n \n export function allOrders () {\n   return async (req: Request, res: Response, next: NextFunction) => {\n+    const requested = Number.parseInt(String(req.query.limit ?? '100'), 10)\n+    const limit = Number.isInteger(requested) && requested > 0 ? Math.min(requested, 100) : 100\n     const order = await ordersCollection.find()\n-    res.status(200).json({ status: 'success', data: order.reverse() })\n+    res.status(200).json({ status: 'success', data: order.reverse().slice(0, limit) })\n   }\n }\n \n"
+}

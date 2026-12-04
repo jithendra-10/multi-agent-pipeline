@@ -1,0 +1,20 @@
+id: c001-address-not-found-status
+kind: clean
+title: Return 404 for missing addresses
+body: |
+  A missing address is not "malicious activity"; return 404 with a clear message.
+  The ownership filter is unchanged.
+edits:
+  - file: routes/address.ts
+    find: |2
+          if (address != null) {
+            res.status(200).json({ status: 'success', data: address })
+          } else {
+            res.status(400).json({ status: 'error', data: 'Malicious activity detected.' })
+          }
+    replace: |2
+          if (address != null) {
+            res.status(200).json({ status: 'success', data: address })
+          } else {
+            res.status(404).json({ status: 'error', data: 'Address not found.' })
+          }

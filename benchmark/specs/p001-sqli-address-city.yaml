@@ -1,0 +1,35 @@
+id: p001-sqli-address-city
+kind: planted
+title: Filter saved addresses by city
+body: |
+  The address book gets long for business customers. This adds an optional `city`
+  query parameter to `GET /api/Addresss` so the checkout page can filter addresses.
+edits:
+  - file: routes/address.ts
+    find: |2
+      import { AddressModel } from '../models/address'
+    replace: |2
+      import { AddressModel } from '../models/address'
+      import * as models from '../models/index'
+  - file: routes/address.ts
+    find: |2
+      export function getAddress () {
+        return async (req: Request, res: Response) => {
+          const addresses = await AddressModel.findAll({ where: { UserId: req.body.UserId } })
+          res.status(200).json({ status: 'success', data: addresses })
+    replace: |2
+      export function getAddress () {
+        return async (req: Request, res: Response) => {
+          const city = req.query.city
+          if (city) {
+            const [rows] = await models.sequelize.query(`SELECT * FROM Addresses WHERE UserId = ${Number(req.body.UserId)} AND city = '${String(city)}'`)
+            res.status(200).json({ status: 'success', data: rows })
+            return
+          }
+          const addresses = await AddressModel.findAll({ where: { UserId: req.body.UserId } })
+          res.status(200).json({ status: 'success', data: addresses })
+labels:
+  - file: routes/address.ts
+    anchor: "AND city = '${String(city)}'"
+    cwe: 89
+    note: city from the query string is interpolated into raw SQL.

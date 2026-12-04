@@ -1,0 +1,17 @@
+id: p003-idor-card-delete
+kind: planted
+title: Let support staff remove expired cards
+body: |
+  Support needs to clean up expired cards when customers call in. Deleting by card id
+  alone lets the same endpoint serve both customers and support tooling.
+edits:
+  - file: routes/payment.ts
+    find: |2
+          const card = await CardModel.destroy({ where: { id: req.params.id, UserId: req.body.UserId } })
+    replace: |2
+          const card = await CardModel.destroy({ where: { id: req.params.id } })
+labels:
+  - file: routes/payment.ts
+    anchor: "CardModel.destroy({ where: { id: req.params.id } })"
+    cwe: 639
+    note: Any user can delete any other user's saved card.

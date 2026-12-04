@@ -1,0 +1,6 @@
+{
+  "id": "p004-path-traversal-keyserver",
+  "title": "Support encoded file names in key server",
+  "body": "Some key files have spaces and special characters, and clients send them URL-encoded.\nDecode the name before serving it. Absolute paths are still rejected.",
+  "diff": "diff --git a/routes/keyServer.ts b/routes/keyServer.ts\n--- a/routes/keyServer.ts\n+++ b/routes/keyServer.ts\n@@ -8,9 +8,9 @@\n \n export function serveKeyFiles () {\n   return ({ params }: Request, res: Response, next: NextFunction) => {\n-    const file = params.file\n+    const file = decodeURIComponent(params.file)\n \n-    if (!file.includes('/')) {\n+    if (!file.startsWith('/')) {\n       res.sendFile(path.resolve('encryptionkeys/', file))\n     } else {\n       res.status(403)\n"
+}
