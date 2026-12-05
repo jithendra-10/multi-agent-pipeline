@@ -1,0 +1,61 @@
+name: eval (real model)
+
+# Started by hand: it spends money. Runs one config over the benchmark with the Claude API,
+# gates it against evals/baselines/<config>.json once a measured baseline is committed, and
+# uploads the report. Nothing is committed back.
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: Ablation config
+        type: choice
+        default: planner-parallel-judge
+        options:
+          - single-agent
+          - planner-sequential
+          - planner-parallel
+          - fanout-parallel
+          - planner-parallel-judge
+          - fanout-parallel-judge
+          - semgrep-only
+      tools:
+        description: Repository tools for the reviewers
+        type: choice
+        default: "off"
+        options: ["off", workspace, "workspace,scanners"]
+      max_usd:
+        description: Budget for the whole run, in USD (no call starts after it is spent)
+        default: "20"
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CONFIG: ${{ inputs.config }}
+      AUDIT_TOOLS: ${{ inputs.tools }}
+      AUDIT_MAX_USD_PER_RUN: ${{ inputs.max_usd }}
+      AUDIT_CHECKPOINT_URL: memory
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - if: inputs.tools != 'off' || inputs.config == 'semgrep-only'
+        run: uv run audit fetch-target
+      - if: contains(inputs.tools, 'scanners') || inputs.config == 'semgrep-only'
+        name: Install Semgrep
+        run: |
+          uv tool install semgrep==1.188.0
+          uv tool dir --bin >> "$GITHUB_PATH"
+      - run: uv run audit eval --config "$CONFIG"
+      - run: uv run audit gate --config "$CONFIG" --missing-ok
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-${{ inputs.config }}
+          path: |
+            evals/reports/
+            evals/runs/

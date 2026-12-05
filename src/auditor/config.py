@@ -35,3 +35,33 @@ class Settings(BaseSettings):
     benchmark_dir: Path = Path("benchmark")
     runs_dir: Path = Path("evals/runs")
     reports_dir: Path = Path("evals/reports")
+    # Graph state saved after every step (graph/checkpoint.py): postgresql://..., sqlite:///...,
+    # "memory", or empty for none. Needed for `eval --resume` and for `review` / `approve`.
+    checkpoint_url: str = "sqlite:///data/checkpoints.sqlite"
+    # "sync": each step is saved before the next starts, so a killed process loses at most the
+    # calls in flight. "async" (LangGraph's default) saves while the next step runs.
+    checkpoint_durability: Literal["sync", "async"] = "sync"
+    # Where approved reviews go: "outbox" writes them to outbox_dir; "github" also posts them
+    # to the PR as one review (event COMMENT) through the GitHub MCP server (mcp_github.py),
+    # which alone gets GITHUB_TOKEN from the environment.
+    poster: Literal["outbox", "github"] = "outbox"
+    outbox_dir: Path = Path("data/outbox")
+    github_api_url: str = "https://api.github.com"
+    # Budgets (meter.py), in USD; 0 turns one off. No call starts once a PR or a run has spent
+    # its budget. These are guards against runaway spend, not cost estimates.
+    max_usd_per_pr: float = 3.0
+    max_usd_per_run: float = 60.0
+    # Call ledger of `audit review` (eval runs keep theirs next to the run file).
+    ledger_dir: Path = Path("data/ledger")
+    # MCP tool servers the workers (and the single-agent baseline, for a fair comparison) get,
+    # as a comma list: "off", "workspace" (read the repository at the PR's head,
+    # mcp_workspace.py), "scanners" (Semgrep and OSV over the PR, mcp_scanners.py).
+    tools: str = "off"
+    max_tool_turns: int = 6
+    # Scanners: Semgrep configs (registry packs or local rule files) and the OSV API.
+    semgrep_config: str = "p/javascript,p/typescript,p/expressjs,p/secrets"
+    osv_url: str = "https://api.osv.dev"
+    # Prompt caching inside tool loops, where each turn repeats the previous ones.
+    prompt_cache: bool = True
+    # OpenTelemetry exporter (tracing.py): off | console | otlp (OTEL_EXPORTER_OTLP_* vars).
+    trace: Literal["off", "console", "otlp"] = "off"

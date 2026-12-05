@@ -36,6 +36,12 @@ class PullRequest(BaseModel):
     title: str
     body: str
     diff: str
+    # Where it came from, when it came from GitHub (`audit review --github owner/repo#N`).
+    # Not shown to the model; the GitHub poster needs them to put comments on the right commit.
+    repo: str = ""
+    number: int = 0
+    head_sha: str = ""
+    url: str = ""
 
 
 class Label(BaseModel):
@@ -96,6 +102,10 @@ class AuditResult(BaseModel):
     model: str = ""
     error: str | None = None  # fatal: no usable review for this PR
     warnings: list[str] = []  # partial: e.g. one worker failed, the others still reported
+    calls: int = 0  # model calls recorded for this PR
+    # Some or all of this result came from a checkpoint (a resumed run): latency then covers
+    # only the part that ran this time.
+    resumed: bool = False
     # Judge configs only: the workers' first answers (merged the same way), and every decision.
     pre_judge_findings: list[Finding] = []
     judge_log: list[JudgeEntry] = []

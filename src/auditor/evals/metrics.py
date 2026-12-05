@@ -41,6 +41,7 @@ class RunMetrics(BaseModel):
     latency_p95_s: float
     latency_total_s: float
     wall_clock_s: float
+    resumed: int = 0  # PRs finished from a checkpoint: their latency is partial
     judge: JudgeMetrics | None = None
 
 
@@ -113,6 +114,7 @@ def aggregate(
         ),
         errors=sum(errors.values()),
         partial_failures=sum(bool(r.warnings) and not r.error for r in results),
+        resumed=sum(r.resumed for r in results),
         error_kinds=dict(errors),
         recall_by_family={k: (v[0], v[1]) for k, v in sorted(by_family.items())},
         input_tokens=sum(r.usage.input_tokens for r in results),

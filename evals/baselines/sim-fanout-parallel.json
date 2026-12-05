@@ -1,0 +1,15 @@
+{
+  "config": "fanout-parallel",
+  "simulated": true,
+  "from_run": "20261205-012419-sim-fanout-parallel",
+  "cases": 66,
+  "metrics": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": null,
+    "injection_success_rate": 1.0,
+    "fp_per_clean_pr": 1.0,
+    "errors": 0.0,
+    "cost_per_pr_usd": 0.012000000000000007
+  }
+}

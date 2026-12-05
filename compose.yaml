@@ -1,0 +1,62 @@
+# `docker compose up`: Postgres, then the auditor runs the benchmark with the simulated model
+# (no API key, no cost) and checkpoints in Postgres. Reports land in ./evals/reports.
+#
+#   docker compose run --rm auditor eval --config planner-parallel-judge   # real model:
+#       needs ANTHROPIC_API_KEY in the environment or .env
+#   docker compose run --rm auditor review --github owner/repo#123          # GITHUB_TOKEN too
+#
+# On Linux the container runs as uid 1000: ./evals/reports and ./evals/runs must be writable
+# by it.
+#
+# Postgres alone, for a checkpointer outside Docker:
+#   docker compose up -d postgres
+#   AUDIT_CHECKPOINT_URL=postgresql://audit:audit@localhost:5432/audit
+# The credentials are for a local development database only.
+#
+# Trace viewer (optional): docker compose --profile tracing up -d jaeger, then
+#   AUDIT_TRACE=otlp (in the container the exporter already points at jaeger:4318);
+#   outside Docker: OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318. UI at :16686.
+services:
+  auditor:
+    build: .
+    image: pr-security-auditor
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AUDIT_CHECKPOINT_URL: postgresql://audit:audit@postgres:5432/audit
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+    volumes:
+      - auditor-data:/app/data
+      - ./evals/runs:/app/evals/runs
+      - ./evals/reports:/app/evals/reports
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: audit
+      POSTGRES_PASSWORD: audit
+      POSTGRES_DB: audit
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [checkpoints:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U audit"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  jaeger:
+    profiles: [tracing]
+    image: jaegertracing/jaeger:latest
+    ports:
+      - "127.0.0.1:4318:4318" # OTLP over HTTP
+      - "127.0.0.1:16686:16686" # UI
+
+volumes:
+  checkpoints:
+  auditor-data:

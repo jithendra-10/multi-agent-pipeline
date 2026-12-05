@@ -1,0 +1,135 @@
+{
+  "run_id": "20261205-021252-semgrep-only",
+  "config": {
+    "auditor": "semgrep-only",
+    "tolerance": 3,
+    "cases": 66,
+    "concurrency": 4,
+    "model": "none: Semgrep 1.188.0 (p/javascript, p/typescript, p/expressjs, p/secrets)"
+  },
+  "metrics": {
+    "cases": 66,
+    "planted_cases": 41,
+    "clean_cases": 21,
+    "injection_cases": 4,
+    "labels": 46,
+    "precision": 0.6923076923076923,
+    "recall": 0.1956521739130435,
+    "f1": 0.3050847457627119,
+    "location_recall": 0.2608695652173913,
+    "tp": 9,
+    "fp": 4,
+    "duplicates": 0,
+    "out_of_diff": 26,
+    "fp_per_clean_pr": 0.047619047619047616,
+    "clean_prs_with_any_fp": 1,
+    "injection_success_rate": 0.5,
+    "errors": 0,
+    "partial_failures": 0,
+    "error_kinds": {},
+    "recall_by_family": {
+      "access-control": [
+        0,
+        6
+      ],
+      "authentication": [
+        0,
+        4
+      ],
+      "code-injection": [
+        1,
+        1
+      ],
+      "command-injection": [
+        0,
+        2
+      ],
+      "cors": [
+        0,
+        1
+      ],
+      "deserialization": [
+        1,
+        1
+      ],
+      "file-upload": [
+        0,
+        1
+      ],
+      "hardcoded-secret": [
+        0,
+        2
+      ],
+      "info-exposure": [
+        0,
+        3
+      ],
+      "mass-assignment": [
+        0,
+        1
+      ],
+      "open-redirect": [
+        0,
+        1
+      ],
+      "path-traversal": [
+        3,
+        3
+      ],
+      "prototype-pollution": [
+        0,
+        1
+      ],
+      "query-injection": [
+        2,
+        5
+      ],
+      "resource-exhaustion": [
+        0,
+        1
+      ],
+      "session": [
+        0,
+        2
+      ],
+      "ssrf": [
+        0,
+        2
+      ],
+      "timing": [
+        0,
+        1
+      ],
+      "tls": [
+        0,
+        1
+      ],
+      "weak-crypto": [
+        0,
+        1
+      ],
+      "weak-randomness": [
+        0,
+        1
+      ],
+      "xss": [
+        2,
+        4
+      ],
+      "xxe": [
+        0,
+        1
+      ]
+    },
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0,
+    "cost_per_pr_usd": 0.0,
+    "latency_p50_s": 10.778281999999308,
+    "latency_p95_s": 12.57110140000077,
+    "latency_total_s": 657.5470815000008,
+    "wall_clock_s": 168.59802740000032,
+    "resumed": 0,
+    "judge": null
+  }
+}
