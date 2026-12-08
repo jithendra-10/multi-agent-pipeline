@@ -63,9 +63,9 @@ from auditor.meter import Meter
 from auditor.models import AuditReport, AuditResult, Finding, JudgeEntry, PullRequest, Usage
 from auditor.prompts import (
     SPECIALTIES,
-    TOOLS_NOTE,
     UNTRUSTED_NOTE,
     reviewer_system,
+    tools_note,
     untrusted_pr_block,
 )
 from auditor.tracing import TRACER
@@ -508,7 +508,7 @@ class MultiAgentAuditor:
             max_tokens=s.max_tokens,
             fallbacks=s.fallbacks,
             system=system,
-            user=f"{user}\n\n{TOOLS_NOTE}",
+            user=f"{user}\n\n{tools_note({d['name'] for d in box.definitions})}",
             max_turns=s.max_tool_turns,
             cache=s.prompt_cache,
             tag=self._tag(pr, node),

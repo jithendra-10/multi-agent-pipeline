@@ -44,9 +44,15 @@ def _tools(settings: Settings):
     from auditor.mcp_client import tool_factory
 
     try:
-        return tool_factory(settings)
+        provider = tool_factory(settings)
     except ValueError as exc:
-        raise typer.BadParameter(f"{exc}: run `audit fetch-target`") from exc
+        hint = "set it in .env" if "GUIDANCE" in str(exc) else "run `audit fetch-target`"
+        raise typer.BadParameter(f"{exc}: {hint}") from exc
+    if provider is not None:  # the shared guidance server lives as long as the run
+        import atexit
+
+        atexit.register(provider.close)
+    return provider
 
 
 def _auditor(
@@ -261,6 +267,60 @@ def gate_cmd(
             fh.write(text + "\n")
     if not all(c.ok for c in checks):
         raise typer.Exit(1)
+
+
+@app.command("guidance-check")
+def guidance_check_cmd(
+    k: Annotated[int, typer.Option(help="Results per query")] = 5,
+    relevance: Annotated[Path, typer.Option(help="Relevant cheat sheets per CWE family")] = Path(
+        "evals/guidance/relevance.yaml"
+    ),
+) -> None:
+    """Ask the guidance server (AUDIT_GUIDANCE_COMMAND) about every labelled weakness and
+    score whether the right OWASP cheat sheet comes back. No model calls."""
+    import json
+    import time
+
+    from auditor.evals import guidance
+    from auditor.mcp_client import command_server
+
+    settings = Settings()
+    if not settings.guidance_command.strip():
+        raise typer.BadParameter("set AUDIT_GUIDANCE_COMMAND (and AUDIT_GUIDANCE_CWD) in .env")
+    cases = load_cases(settings.benchmark_dir)
+    if not cases:
+        raise typer.BadParameter("no cases: run `audit build-benchmark` first")
+    rel = guidance.Relevance.load(relevance)
+    started = time.perf_counter()
+    with command_server(settings.guidance_command, settings.guidance_cwd) as box:
+        ready = time.perf_counter()
+        rows = guidance.run(box, cases, rel, k)
+    done = time.perf_counter()
+    run_id = new_run_id("guidance")
+    meta = {
+        "run": run_id,
+        "corpus": rel.source,
+        "server": settings.guidance_command,
+        "relevance": str(relevance),
+        "k": str(k),
+        "server start": f"{ready - started:.1f} s",
+        "queries took": f"{done - ready:.1f} s ({(done - ready) / len(rows):.2f} s each)",
+    }
+    text = guidance.report(rows, k, meta)
+    settings.reports_dir.mkdir(parents=True, exist_ok=True)
+    md = settings.reports_dir / f"{run_id}.md"
+    md.write_text(text, encoding="utf-8", newline="\n")
+    payload = {
+        "meta": meta,
+        "overall": guidance.score(rows).model_dump(),
+        "by_family": {f: s.model_dump() for f, s in guidance.by_family(rows).items()},
+        "queries": [r.model_dump() for r in rows],
+    }
+    md.with_suffix(".json").write_text(
+        json.dumps(payload, indent=2), encoding="utf-8", newline="\n"
+    )
+    typer.echo(text)
+    typer.echo(f"report: {md}")
 
 
 @app.command("judge-sample")

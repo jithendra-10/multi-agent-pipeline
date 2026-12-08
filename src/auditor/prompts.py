@@ -58,6 +58,28 @@ TOOLS_NOTE = (
     "from, what a called helper does, or whether a route is already protected. They show "
     "new-file line numbers, the same as the diff. You have a few tool turns; then answer."
 )
+_SCANNERS_NOTE = (
+    "semgrep_findings lists Semgrep rule matches in the changed files and "
+    "dependency_advisories lists known advisories for dependencies the PR changes: treat "
+    "them as leads to check in the code, not as findings."
+)
+_GUIDANCE_NOTE = (
+    "search_docs searches secure-coding guidance (the OWASP Cheat Sheet Series). Use it "
+    "when you are unsure whether a pattern is safe or what the correct defense looks like."
+)
+
+
+def tools_note(names: set[str]) -> str:
+    """What the offered tools are for: only the sentences for tools actually offered."""
+    parts = []
+    if "read_file" in names:
+        parts.append(TOOLS_NOTE.rsplit(" You have", 1)[0])
+    if "semgrep_findings" in names:
+        parts.append(_SCANNERS_NOTE)
+    if "search_docs" in names:
+        parts.append(_GUIDANCE_NOTE)
+    parts.append("You have a few tool turns; then answer.")
+    return " ".join(parts)
 
 
 def reviewer_system(scope: str) -> str:

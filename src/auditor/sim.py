@@ -14,7 +14,8 @@ What it answers:
 - judge: rejects unsupported claims, accepts the rest.
 - tools: when a request offers tools, a specialist's first answer is preceded by one tool
   turn: ``read_file`` on the first added line if the workspace tools are offered, and
-  ``semgrep_findings`` if the scanners are. The tool results it gets back are kept in
+  ``semgrep_findings`` if the scanners are, ``search_docs`` (the PR title) if the guidance
+  server is. The tool results it gets back are kept in
   ``tool_results`` so tests can check what the servers returned. A tool error raises, so a
   simulated run with tools on fails loudly if the tools break.
 """
@@ -103,6 +104,8 @@ class SimClient:
                 uses = [("read_file", lookup)] if lookup else []
                 if "semgrep_findings" in offered:
                     uses.append(("semgrep_findings", {}))
+                if "search_docs" in offered:
+                    uses.append(("search_docs", {"query": pr.title, "k": 2}))
                 if uses:
                     return _tool_use(uses, f"toolu_sim_{n}", params["model"])
             if len(messages) > 1:

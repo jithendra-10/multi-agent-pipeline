@@ -16,11 +16,15 @@ from auditor.config import Settings
 from auditor.llm import Tag, strict_schema, structured_call, tool_loop
 from auditor.meter import Meter
 from auditor.models import AuditReport, AuditResult, PullRequest
-from auditor.prompts import ALL_CLASSES, TOOLS_NOTE, reviewer_system, untrusted_pr_block
+from auditor.prompts import ALL_CLASSES, reviewer_system, tools_note, untrusted_pr_block
 from auditor.tracing import TRACER
 
 SYSTEM_PROMPT = reviewer_system(ALL_CLASSES)
 REPORT_SCHEMA = strict_schema(AuditReport)
+
+
+def _names(box: Any) -> set[str]:
+    return {d["name"] for d in box.definitions}
 
 
 def build_user_message(pr: PullRequest) -> str:
@@ -74,7 +78,7 @@ class SingleAgentAuditor:
                     self.client,
                     AuditReport,
                     box,
-                    user=f"{build_user_message(pr)}\n\n{TOOLS_NOTE}",
+                    user=f"{build_user_message(pr)}\n\n{tools_note(_names(box))}",
                     max_turns=s.max_tool_turns,
                     cache=s.prompt_cache,
                     **common,

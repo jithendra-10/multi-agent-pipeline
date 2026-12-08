@@ -55,9 +55,14 @@ class Settings(BaseSettings):
     ledger_dir: Path = Path("data/ledger")
     # MCP tool servers the workers (and the single-agent baseline, for a fair comparison) get,
     # as a comma list: "off", "workspace" (read the repository at the PR's head,
-    # mcp_workspace.py), "scanners" (Semgrep and OSV over the PR, mcp_scanners.py).
+    # mcp_workspace.py), "scanners" (Semgrep and OSV over the PR, mcp_scanners.py),
+    # "guidance" (search the OWASP cheat sheets through 01-production-rag's MCP server).
     tools: str = "off"
     max_tool_turns: int = 6
+    # "guidance": secure-coding guidance (the OWASP cheat sheets) from the retrieval MCP server
+    # of 01-production-rag, started once per run from this command line, in guidance_cwd.
+    guidance_command: str = ""
+    guidance_cwd: str = ""
     # Scanners: Semgrep configs (registry packs or local rule files) and the OSV API.
     semgrep_config: str = "p/javascript,p/typescript,p/expressjs,p/secrets"
     osv_url: str = "https://api.osv.dev"

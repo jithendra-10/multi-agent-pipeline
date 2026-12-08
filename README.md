@@ -103,6 +103,7 @@ It uses a **simulated model** (`src/auditor/sim.py`): answers built from the ben
 - Reviewer tools are read-only by construction. The workspace MCP server has no tool that writes, refuses absolute paths, `..`, `.git`, `node_modules` and symlinks that lead out of the checkout, skips binary and large files, and searches for literal strings only, so a pattern the model writes cannot hang it. The scanner tools take no arguments: what they scan is fixed by the PR, so a model cannot point them anywhere else. Every tool server runs with MCP's minimal default environment, so the API key never reaches it.
 - Tool results are untrusted like the PR itself: file text at the PR's head is partly the author's, and a Semgrep match is a lead, not a verdict. The reviewer prompt and the scanner server's instructions say so.
 - What leaves the machine for the scanners: Semgrep downloads registry rules from semgrep.dev with metrics off and uploads no code; the OSV check sends package names and versions only. A local rules file (`AUDIT_SEMGREP_CONFIG`) keeps Semgrep offline.
+- The guidance server is another project's code, so it runs like the others: a subprocess with MCP's minimal environment, one read-only tool (`search_docs`), a query capped at 500 characters and at most 10 results. It gets only the model's question, never the code under review unless the model quotes it, and it answers from a local index: no network.
 - Traces carry token counts, costs, timings and ids, not prompts or answers (the SDK's `metadata_only` mode), because the prompts contain the code under review.
 - The GitHub token lives only in the GitHub MCP server's environment: the CLI passes `GITHUB_TOKEN` to that one subprocess, which puts it in the Authorization header. It is never in a prompt, a trace, a checkpoint or another tool server. No model gets the GitHub tools. The server posts only event `COMMENT` reviews (it cannot approve or request changes), one per call, and a review whose marker is already on the PR is not posted again.
 
@@ -113,7 +114,7 @@ It uses a **simulated model** (`src/auditor/sim.py`): answers built from the ben
 3. **M3:** add the judge with schema validation and a retry cap, and calibrate the judge. _Built and tested offline: location rules, LLM verdicts, retry cap, fail-open, in-run judge metrics and the hand-label tooling. To go: the judge runs and labelling about 50 findings._
 4. **M4:** add the Postgres checkpointer, fault-injection tests and human approval before posting. _Built: checkpointer (Postgres or SQLite), resumable eval runs, fault injection with measured results, approval pause with `audit review` and `audit approve`. The Postgres path has a test that runs in CI against a Postgres service container; it has not run locally._
 5. **M5:** MCP tool layer, cost budgets, tracing, CI gate, `docker compose up`, demo video. _Built and tested offline: the call ledger and USD budgets, OpenTelemetry tracing, the workspace, scanners and GitHub MCP servers, tool-using workers (and the same tools for the single-agent baseline), the Semgrep-only baseline (measured), `audit review --github` with posting through the GitHub server after approval, the auditor's image in `compose.yaml`, the simulated-model CI gate and the manual real-model eval workflow. Not verified here: the image has not been built on this machine (no Docker engine; the CI `image` job builds it and runs the simulated benchmark in it), no review has been posted to a real GitHub PR (the GitHub server is tested against a local stand-in of the REST API), the OSV check is tested against a stand-in and no benchmark PR changes `package.json`, and the OTLP export has not been sent to a live backend. To go: the demo video._
-6. **M6 (optional):** call the Production RAG project's retrieval MCP server for secure-coding guidance.
+6. **M6 (optional):** call the Production RAG project's retrieval MCP server for secure-coding guidance. _Built: the `guidance` tool set (one shared server per run over 01-production-rag's OWASP Cheat Sheet index), its retrieval measured without a model, and a simulated harness check. To go: API runs to see whether reviewers use it well._
 
 ## Quickstart
 
@@ -133,6 +134,7 @@ uv run audit eval --config planner-parallel-judge --resume <run id>     # finish
 uv run audit review benchmark/prs/p001-sqli-address-city.json           # review, then pause
 uv run audit approve <thread> --only 1,3                                # or --all / --reject
 uv run audit fault-test --trials 50                                     # no API calls
+uv run audit guidance-check     # needs 01-production-rag's OWASP index; no API calls
 uv run audit eval --sim --config planner-parallel-judge                 # simulated model, free
 uv run audit gate --config planner-parallel-judge --sim                 # what CI runs
 uv tool install semgrep==1.188.0                                        # Semgrep, in its own environment
@@ -194,6 +196,11 @@ Tests run offline (no API, no Juice Shop checkout, no GitHub): `uv run pytest`. 
 - Each scan runs once per PR. The four parallel workers that ask for it get the first result, errors included.
 - Semgrep is not a project dependency: it pins `mcp` 1.x and an old OpenTelemetry, and installing it into the project's environment downgrades `mcp` under the servers. It runs from its own environment (`uv tool install semgrep`), found next to the project's Python or on `PATH`.
 
+**Guidance tools** (`AUDIT_TOOLS=...,guidance`; M6). The reviewers can search the OWASP Cheat Sheet Series through the retrieval MCP server of the Production RAG project (`01-production-rag`, `rag.mcp_server`): one read-only tool, `search_docs(query, k)`, which returns numbered passages with the cheat sheet's id and link. The server is that project's code, started from `AUDIT_GUIDANCE_COMMAND` in `AUDIT_GUIDANCE_CWD`, with the same minimal environment as the other servers.
+- One server per run, not per PR: it knows nothing of the PR, and loading its embedding model (BGE-M3) takes a while. It starts on the first PR that asks for it, every PR shares it, and it is closed when the run ends.
+- The reviewer prompt mentions it only when it is offered: one sentence saying it is for checking whether a pattern is safe or what the right defense is.
+- `audit guidance-check` measures the retrieval with no model: each labelled weakness's note (a one-sentence description of the bug) is a query, and a hit is any cheat sheet that `evals/guidance/relevance.yaml` lists for one of its CWE families. That file was written before the first run. Whether a model asks good questions and uses the answers needs API runs.
+
 **Container** (`Dockerfile`, `compose.yaml`). `python:3.12-slim` with uv, the locked dependencies, Semgrep in its own tool environment, the benchmark and the CI baselines, run as a non-root user. `docker compose up` starts Postgres and then the auditor, whose default command is the simulated benchmark (`eval --sim --config planner-parallel-judge`) with checkpoints in Postgres. Reports land in `./evals/reports`. Any other command runs with `docker compose run --rm auditor <command>`; the real model needs `ANTHROPIC_API_KEY`, and posting needs `GITHUB_TOKEN`, both passed from the environment or `.env`. The CI `image` job builds the image, runs `docker compose up auditor`, gates the report inside the image and checks that Semgrep runs there.
 
 **Baseline details.** One `claude-opus-5-5` call per PR at effort `high`, with structured output validated against the `Finding` schema. The diff is shown with explicit new-file line numbers, so the model never counts hunk offsets. PR text is fenced as untrusted input: the `<pull_request id=...>` tags carry an id hashed from the PR's own content, so text inside a PR cannot forge the closing tag. The server-side refusal fallback is on by default, because security review can trip the safety classifier. Turn it off with `AUDIT_FALLBACKS=off`. With `AUDIT_TOOLS=workspace` it gets the same repository tools and turn limit as the specialist workers.
@@ -218,14 +225,15 @@ src/auditor/
   scanners.py  Semgrep over a PR's changed files; package.json diff and OSV lookups
   github.py    fetch a PR from GitHub, post an approved review (GitHub poster)
   mcp_workspace.py, mcp_scanners.py, mcp_github.py   the three MCP servers
-  mcp_client.py     starting servers (stdio, minimal environment) and calling their tools
+  mcp_client.py     starting servers (stdio, minimal environment) and calling their tools;
+                    the shared guidance server (01-production-rag's retrieval server)
   prompts.py   shared reviewer prompt, specialist scopes, untrusted-input fence
   cwe.py       CWE families (used by merge and by scoring)
   evals/       match.py (scoring rules), metrics.py, runner.py (runs + reports),
                judge_metrics.py (before vs after the judge), calibration.py (hand labels),
-               gate.py (CI gate against baselines)
+               gate.py (CI gate against baselines), guidance.py (guidance retrieval check)
   diff.py      diff building and applying, changed-line scope, numbered rendering
-benchmark/{specs,prs,labels}/    evals/{runs (gitignored),reports,judge,baselines}/
+benchmark/{specs,prs,labels}/    evals/{runs (gitignored),reports,judge,baselines,guidance}/
 Dockerfile, compose.yaml (auditor + Postgres; Jaeger under the `tracing` profile)
 data/{checkpoints.sqlite,outbox,ledger}/ (gitignored)
 .github/workflows/{ci.yml (tests + simulated gate + image), eval.yml (manual real-model eval)}
@@ -266,6 +274,16 @@ Re-run on 2026-12-05 after the M5 changes (`sync`, same seed and 50 trials): 50/
 **Repository tools, harness check** (measured 2026-12-05, simulated model, so no quality claim). `planner-parallel-judge` over all 66 PRs with `AUDIT_TOOLS=workspace`: one workspace MCP server per PR over the pinned Juice Shop checkout, 256 tool calls, all answered without error (the simulated model fails the case on any tool error), 0 errors and 0 partial failures, the same findings as without tools. Starting a server is the main overhead on this Windows machine: median time per PR 3.3 s with tools against 0.2 s without, wall-clock 57.5 s against 3.8 s for the batch.
 
 **Scanner tools, harness check** (measured 2026-12-05, simulated model, so no quality claim). The same config over all 66 PRs with `AUDIT_TOOLS=workspace,scanners` and the default Semgrep registry packs: two MCP servers per PR, and every worker's tool turn called `read_file` and `semgrep_findings`. 0 errors and 0 partial failures (the simulated model fails the case on any tool error), the same findings as without tools. Semgrep sets the pace: median 18.1 s per PR, 300.9 s for the batch at 4 PRs at a time.
+
+**Guidance retrieval** (measured 2026-12-08, no model; `evals/reports/20261208-172944-guidance.md`). 01-production-rag's hybrid retriever (BGE-M3 + BM25, RRF, no reranker) over the OWASP Cheat Sheet Series at commit `560f4909c65f`: 143 sheets, 2,963 chunks, indexed in 44.9 min on this laptop's CPU. One query per labelled weakness (46), its note as written in the benchmark; a hit is a cheat sheet listed in `evals/guidance/relevance.yaml` for the weakness's CWE family, fixed before the run.
+
+| Queries | hit@1 | hit@3 | hit@5 | MRR | Server handshake | Per query (incl. model load) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 46 | 0.35 | 0.59 | 0.63 | 0.47 | 1.4 s | 0.60 s |
+
+It is strong where a sheet is named after the bug (path traversal 3/3, query injection 5/5 by rank 3, and single cases such as XXE, TLS, CORS, open redirect at rank 1) and weak where the note describes a missing check rather than naming it: access control 3/8 by rank 5, authentication 1/4, hardcoded secrets 0/2. 17 of 46 miss the top 5. Several result lists repeat one sheet, because the server ranks chunks, not sheets. These are the notes' words, not a model's questions, so they say what the server can find, not what reviewers will ask.
+
+**Guidance tools, harness check** (measured 2026-12-08, simulated model, so no quality claim). `planner-parallel-judge` over all 66 PRs with `AUDIT_TOOLS=guidance`: one guidance server for the whole run, 264 `search_docs` calls (every specialist of every PR), all answered without error, 0 errors and 0 partial failures, the same findings as without tools. Wall-clock 63.3 s, median 3.0 s per PR. Report: `evals/reports/20261208-172957-sim-planner-parallel-judge.md`.
 
 ## What I'd change
 
