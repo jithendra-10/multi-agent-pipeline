@@ -10,13 +10,12 @@ from __future__ import annotations
 
 from typing import Any
 
-import anthropic
-
 from auditor.config import Settings
 from auditor.llm import Tag, strict_schema, structured_call, tool_loop
 from auditor.meter import Meter
 from auditor.models import AuditReport, AuditResult, PullRequest
 from auditor.prompts import ALL_CLASSES, reviewer_system, tools_note, untrusted_pr_block
+from auditor.providers import make_client
 from auditor.tracing import TRACER
 
 SYSTEM_PROMPT = reviewer_system(ALL_CLASSES)
@@ -43,7 +42,7 @@ class SingleAgentAuditor:
         tools: Any = None,
     ):
         self.settings = settings or Settings()
-        self.client = client if client is not None else anthropic.Anthropic()
+        self.client = client if client is not None else make_client(self.settings)
         self.meter = meter or Meter.from_settings(self.settings)
         self.tools = tools  # None, or PullRequest -> context manager yielding a ToolBox
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
@@ -16,6 +17,14 @@ TARGET_COMMIT = "ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23"
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="AUDIT_", env_file=".env", extra="ignore")
 
+    # Model API: "anthropic" (the Claude API; key from ANTHROPIC_API_KEY) or "gemini" (Google's
+    # OpenAI-compatible endpoint, free tier; key from GEMINI_API_KEY), see providers.py. With
+    # gemini, set every *_model below to a Gemini model, e.g. gemini-3.5-flash.
+    provider: Literal["anthropic", "gemini"] = "anthropic"
+    gemini_api_key: SecretStr = Field(default=SecretStr(""), validation_alias="GEMINI_API_KEY")
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    # Calls per minute across all threads (the free tier's limit); 0 for no pacing.
+    gemini_rpm: float = 10
     # Single agent (and, later, the judge): the strong model.
     model: str = "claude-opus-5-5"
     effort: Effort = "high"
