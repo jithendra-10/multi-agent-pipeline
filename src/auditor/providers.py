@@ -56,6 +56,7 @@ class OpenAICompatClient:
         timeout_s: float = 300.0,
         http: httpx.Client | None = None,
         sleep=time.sleep,
+        clock=time.monotonic,
     ):
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.headers = {"Authorization": f"Bearer {api_key}"}
@@ -64,6 +65,7 @@ class OpenAICompatClient:
         self.max_retries = max_retries
         self.max_wait_s = max_wait_s
         self.sleep = sleep
+        self.clock = clock
         self._lock = threading.Lock()
         self._next_slot = 0.0
         self.beta = SimpleNamespace(messages=SimpleNamespace(create=self.create))
@@ -75,7 +77,7 @@ class OpenAICompatClient:
         if not self.interval:
             return
         with self._lock:
-            now = time.monotonic()
+            now = self.clock()
             slot = max(now, self._next_slot)
             self._next_slot = slot + self.interval
         if slot > now:

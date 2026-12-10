@@ -200,12 +200,12 @@ def test_truncated_and_filtered_answers_map_to_the_anthropic_stop_reasons():
 
 def test_calls_are_spaced_to_the_rate_limit():
     client, waits = client_for(
-        [(200, completion({"content": "{}"}))] * 3, [], rpm=60_000
-    )  # 1 ms apart
+        [(200, completion({"content": "{}"}))] * 3, [], rpm=60, clock=lambda: 100.0
+    )  # 1 s apart
     for _ in range(3):
         client.create(**to_openai_params())
-    # the sleep is faked, so the clock stands still: each call waits one slot more
-    assert waits == pytest.approx([0.001, 0.002], abs=1e-4)
+    # sleep and clock are both faked and the clock stands still: each call waits one slot more
+    assert waits == [1.0, 2.0]
 
 
 def to_openai_params():
