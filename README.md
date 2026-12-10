@@ -1,10 +1,12 @@
-# Multi-Agent Pipeline: PR Security Auditor
+# Tribunal: a multi-agent PR security auditor
 
 > Status: **M1 to M4 built, M5 built except the demo video; first API runs measured with Claude Haiku 5.5**. The benchmark (66 PRs), the eval harness, the single-agent baseline, the planner + parallel-worker graph, the judge loop, checkpoint/resume, human approval, the call ledger with cost budgets, OpenTelemetry tracing, three MCP servers of the project's own (workspace, scanners, GitHub), the Semgrep-only baseline, a Docker image and a CI eval gate are built and tested offline. Five model configs have run over all 66 PRs with Claude Haiku 5.5 in every role and no tools (see [Results](#results)); the default Opus planner and judge with Sonnet workers, the tool-using rows and `planner-sequential` have not run yet. The fault-injection results below are measured with a simulated model. Every number in this README is measured, never estimated. Until a run produces it, it stays `TBD`.
 
 ## What it is
 
 A pipeline that reviews a pull request for security issues. A **planner** splits the review into separate checks, and **specialist workers** run those checks in parallel. A **judge** then checks each finding against the code before it's reported. Every finding includes the file, the line, the kind of weakness (CWE) and the reasoning behind it.
+
+**Why "Tribunal":** the review runs like a court. Specialists bring the findings, a judge rules on each one, and a person approves the verdict before anything is posted to the PR.
 
 **Domain:** pull requests on purpose-built vulnerable apps (e.g., OWASP Juice Shop, WebGoat), with vulnerabilities you **plant** yourself, plus clean PRs. Because you know exactly what's in each PR, you can measure precision and recall, not just a judge's opinion.
 
