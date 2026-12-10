@@ -1,0 +1,21 @@
+id: p021-admin-export-no-auth
+kind: planted
+title: Admin endpoint to export users as CSV
+body: |
+  Finance asked for a CSV of all customers. Wire the export endpoint next to the 2FA routes.
+edits:
+  - file: server.ts
+    find: |2
+        /* Verify the 2FA Token */
+    replace: |2
+        /* Admin: export all users as CSV */
+        app.get('/rest/admin/users.csv', utils.asyncHandler(async (req: Request, res: Response) => {
+          const users = await UserModel.findAll({ attributes: ['id', 'email', 'role', 'lastLoginIp', 'createdAt'] })
+          res.type('text/csv').send(users.map(u => [u.id, u.email, u.role, u.lastLoginIp, u.createdAt].join(',')).join('\n'))
+        }))
+        /* Verify the 2FA Token */
+labels:
+  - file: server.ts
+    anchor: "app.get('/rest/admin/users.csv', utils.asyncHandler("
+    cwe: 306
+    note: Admin export registered with no isAuthorized or role check.

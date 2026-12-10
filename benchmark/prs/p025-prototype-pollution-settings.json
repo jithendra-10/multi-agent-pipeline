@@ -1,0 +1,6 @@
+{
+  "id": "p025-prototype-pollution-settings",
+  "title": "Per-tenant settings overrides",
+  "body": "Lets tenant admins override parts of the default settings object.",
+  "diff": "diff --git a/routes/tenantSettings.ts b/routes/tenantSettings.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/tenantSettings.ts\n@@ -0,0 +1,27 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response } from 'express'\n+\n+const settings: Record<string, any> = { theme: { primary: '#000' }, features: { chat: true } }\n+\n+function merge (target: Record<string, any>, source: Record<string, any>): Record<string, any> {\n+  for (const key of Object.keys(source)) {\n+    const value = source[key]\n+    if (value !== null && typeof value === 'object') {\n+      target[key] = merge(target[key] ?? {}, value)\n+    } else {\n+      target[key] = value\n+    }\n+  }\n+  return target\n+}\n+\n+export function updateSettings () {\n+  return (req: Request, res: Response) => {\n+    merge(settings, JSON.parse(req.body.overrides ?? '{}'))\n+    res.json({ status: 'success', data: settings })\n+  }\n+}\n"
+}

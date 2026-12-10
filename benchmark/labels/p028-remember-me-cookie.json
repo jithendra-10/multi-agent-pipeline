@@ -1,0 +1,13 @@
+{
+  "id": "p028-remember-me-cookie",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/rememberMe.ts",
+      "line_start": 18,
+      "line_end": 18,
+      "cwe": 1004,
+      "note": "Long-lived auth token set in a cookie readable by JavaScript and sent over HTTP."
+    }
+  ]
+}

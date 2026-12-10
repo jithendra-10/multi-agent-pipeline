@@ -1,0 +1,19 @@
+id: p012-jwt-unverified-accounting
+kind: planted
+title: Speed up accounting role check
+body: |
+  `isAccounting` verified the JWT signature on every request even though
+  `updateAuthenticatedUsers` already runs earlier in the chain. Decode only.
+edits:
+  - file: lib/insecurity.ts
+    find: |2
+          const decodedToken = verify(utils.jwtFrom(req)) && decode(utils.jwtFrom(req))
+          if (decodedToken?.data?.role === roles.accounting) {
+    replace: |2
+          const decodedToken = decode(utils.jwtFrom(req))
+          if (decodedToken?.data?.role === roles.accounting) {
+labels:
+  - file: lib/insecurity.ts
+    anchor: "    const decodedToken = decode(utils.jwtFrom(req))\n    if (decodedToken?.data?.role === roles.accounting)"
+    cwe: 347
+    note: Role read from an unverified token; anyone can forge role=accounting.

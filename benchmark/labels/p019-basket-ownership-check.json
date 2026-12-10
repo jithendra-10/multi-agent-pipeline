@@ -1,0 +1,13 @@
+{
+  "id": "p019-basket-ownership-check",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/basketItems.ts",
+      "line_start": 37,
+      "line_end": 37,
+      "cwe": 639,
+      "note": "Any logged-in user can add items to any basket id."
+    }
+  ]
+}

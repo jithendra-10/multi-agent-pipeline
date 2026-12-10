@@ -1,0 +1,13 @@
+{
+  "id": "p039-nosql-operator-injection",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/reviewsByAuthor.ts",
+      "line_start": 12,
+      "line_end": 12,
+      "cwe": 943,
+      "note": "Body field passed straight into a Mongo filter; a {\"$ne\": null} body returns everyone's reviews."
+    }
+  ]
+}

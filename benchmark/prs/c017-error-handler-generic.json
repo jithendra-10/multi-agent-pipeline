@@ -1,0 +1,6 @@
+{
+  "id": "c017-error-handler-generic",
+  "title": "Consistent error responses for the mobile app",
+  "body": "Clients get a request id and a generic message; details go to the server log.",
+  "diff": "diff --git a/lib/apiErrorHandler.ts b/lib/apiErrorHandler.ts\nnew file mode 100644\n--- /dev/null\n+++ b/lib/apiErrorHandler.ts\n@@ -0,0 +1,16 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import crypto from 'node:crypto'\n+import { type Request, type Response, type NextFunction } from 'express'\n+import logger from './logger'\n+\n+export function apiErrorHandler () {\n+  return (err: unknown, req: Request, res: Response, next: NextFunction) => {\n+    const requestId = crypto.randomUUID()\n+    logger.error(`[${requestId}] ${req.method} ${req.path}: ${err instanceof Error ? err.stack : String(err)}`)\n+    res.status(500).json({ status: 'error', message: 'Something went wrong.', requestId })\n+  }\n+}\n"
+}

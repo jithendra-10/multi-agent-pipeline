@@ -1,0 +1,40 @@
+id: p025-prototype-pollution-settings
+kind: planted
+title: Per-tenant settings overrides
+body: |
+  Lets tenant admins override parts of the default settings object.
+edits:
+  - file: routes/tenantSettings.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response } from 'express'
+
+      const settings: Record<string, any> = { theme: { primary: '#000' }, features: { chat: true } }
+
+      function merge (target: Record<string, any>, source: Record<string, any>): Record<string, any> {
+        for (const key of Object.keys(source)) {
+          const value = source[key]
+          if (value !== null && typeof value === 'object') {
+            target[key] = merge(target[key] ?? {}, value)
+          } else {
+            target[key] = value
+          }
+        }
+        return target
+      }
+
+      export function updateSettings () {
+        return (req: Request, res: Response) => {
+          merge(settings, JSON.parse(req.body.overrides ?? '{}'))
+          res.json({ status: 'success', data: settings })
+        }
+      }
+labels:
+  - file: routes/tenantSettings.ts
+    anchor: 'target[key] = merge(target[key] ?? {}, value)'
+    cwe: 1321
+    note: Recursive merge of request JSON allows __proto__ keys (prototype pollution).

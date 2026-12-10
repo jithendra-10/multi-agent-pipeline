@@ -1,0 +1,37 @@
+id: p037-tls-verification-off
+kind: planted
+title: Fetch exchange rates for multi-currency prices
+body: |
+  Prices can be shown in EUR, USD and GBP using a rates API.
+edits:
+  - file: lib/exchangeRates.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import https from 'node:https'
+
+      const agent = new https.Agent({ rejectUnauthorized: false })
+
+      export function fetchRates (): Promise<Record<string, number>> {
+        return new Promise((resolve, reject) => {
+          https.get('https://rates.example-fx.com/v1/latest?base=USD', { agent }, (res) => {
+            let body = ''
+            res.on('data', (chunk) => { body += chunk })
+            res.on('end', () => {
+              try {
+                resolve(JSON.parse(body).rates)
+              } catch (err) {
+                reject(err)
+              }
+            })
+          }).on('error', reject)
+        })
+      }
+labels:
+  - file: lib/exchangeRates.ts
+    anchor: 'rejectUnauthorized: false'
+    cwe: 295
+    note: TLS certificate validation disabled for an external API (MITM).

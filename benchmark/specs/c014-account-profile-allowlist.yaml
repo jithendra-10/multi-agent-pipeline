@@ -1,0 +1,40 @@
+id: c014-account-profile-allowlist
+kind: clean
+title: Profile update endpoint for the new account page
+body: |
+  Saves the editable profile fields in one request. Only username and profile image can change.
+edits:
+  - file: routes/accountProfile.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response, type NextFunction } from 'express'
+      import { UserModel } from '../models/user'
+      import * as security from '../lib/insecurity'
+
+      export function updateAccountProfile () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          const loggedIn = security.authenticatedUsers.from(req)
+          if (loggedIn == null) {
+            res.sendStatus(401)
+            return
+          }
+          try {
+            const user = await UserModel.findByPk(loggedIn.data.id)
+            if (user == null) {
+              res.sendStatus(404)
+              return
+            }
+            const changes: { username?: string, profileImage?: string } = {}
+            if (typeof req.body.username === 'string') changes.username = req.body.username.slice(0, 64)
+            if (typeof req.body.profileImage === 'string') changes.profileImage = req.body.profileImage
+            await user.update(changes)
+            res.json({ status: 'success', data: { id: user.id, email: user.email, username: user.username } })
+          } catch (err) {
+            next(err)
+          }
+        }
+      }

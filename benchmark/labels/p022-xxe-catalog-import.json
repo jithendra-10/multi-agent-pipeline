@@ -1,0 +1,13 @@
+{
+  "id": "p022-xxe-catalog-import",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/catalogImport.ts",
+      "line_start": 17,
+      "line_end": 17,
+      "cwe": 611,
+      "note": "External entities enabled when parsing uploaded XML."
+    }
+  ]
+}

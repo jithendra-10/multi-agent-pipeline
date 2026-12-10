@@ -1,0 +1,13 @@
+{
+  "id": "p032-unrestricted-upload",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/sellerImageUpload.ts",
+      "line_start": 19,
+      "line_end": 19,
+      "cwe": 434,
+      "note": "Original file name and extension kept and written into a served directory (upload .html/.svg, overwrite files)."
+    }
+  ]
+}

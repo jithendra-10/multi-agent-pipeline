@@ -6,6 +6,14 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=2.17",
+    "langgraph>=1.0",
+    "langgraph-checkpoint-postgres>=3",
+    "langgraph-checkpoint-sqlite>=3",
+    "mcp>=2.3",
+    "opentelemetry-exporter-otlp-proto-http>=1.30",
+    "opentelemetry-sdk>=1.30",
+    "psycopg-pool>=3.2",
+    "psycopg[binary]>=3.2",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "pyyaml>=6.0",
@@ -17,6 +25,8 @@ audit = "auditor.cli:app"
 
 [dependency-groups]
 dev = ["pytest>=8.0", "ruff>=0.6"]
+# Semgrep (scanners MCP server, semgrep-only baseline) is not a dependency: it pins mcp 1.x and
+# an old OpenTelemetry, so it lives in its own environment: uv tool install semgrep
 
 [build-system]
 requires = ["hatchling"]

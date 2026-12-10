@@ -1,0 +1,47 @@
+id: c008-giftcard-safe
+kind: clean
+title: Gift card issuing endpoint
+body: |
+  Adds POST /rest/giftcards. The provider key comes from the environment and codes from the CSPRNG.
+edits:
+  - file: routes/giftCard.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import crypto from 'node:crypto'
+      import { type Request, type Response, type NextFunction } from 'express'
+
+      const PROVIDER_URL = 'https://api.giftpay.example/v1/cards'
+
+      function generateCode (): string {
+        return crypto.randomBytes(10).toString('hex').toUpperCase()
+      }
+
+      export function issueGiftCard () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          const apiKey = process.env.GIFTPAY_API_KEY
+          if (!apiKey) {
+            next(new Error('GIFTPAY_API_KEY is not configured'))
+            return
+          }
+          const amount = Number(req.body.amount)
+          if (!Number.isFinite(amount) || amount <= 0 || amount > 500) {
+            res.status(400).json({ status: 'error', message: 'Invalid amount' })
+            return
+          }
+          const code = generateCode()
+          try {
+            await fetch(PROVIDER_URL, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code, amount })
+            })
+            res.status(201).json({ status: 'success', data: { code, amount } })
+          } catch (err) {
+            next(err)
+          }
+        }
+      }

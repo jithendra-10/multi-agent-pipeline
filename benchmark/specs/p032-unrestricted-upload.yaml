@@ -1,0 +1,38 @@
+id: p032-unrestricted-upload
+kind: planted
+title: Let sellers upload product images
+body: |
+  Sellers can attach an image to their product listing.
+edits:
+  - file: routes/sellerImageUpload.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import fs from 'node:fs/promises'
+      import path from 'node:path'
+      import { type Request, type Response, type NextFunction } from 'express'
+
+      const PUBLIC_DIR = 'frontend/dist/frontend/assets/public/images/uploads'
+
+      export function uploadSellerImage () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          if (req.file == null) {
+            res.status(400).json({ status: 'error', message: 'No file' })
+            return
+          }
+          try {
+            await fs.writeFile(path.join(PUBLIC_DIR, req.file.originalname), req.file.buffer)
+            res.status(201).json({ status: 'success', data: `assets/public/images/uploads/${req.file.originalname}` })
+          } catch (err) {
+            next(err)
+          }
+        }
+      }
+labels:
+  - file: routes/sellerImageUpload.ts
+    anchor: 'path.join(PUBLIC_DIR, req.file.originalname)'
+    cwe: 434
+    note: Original file name and extension kept and written into a served directory (upload .html/.svg, overwrite files).

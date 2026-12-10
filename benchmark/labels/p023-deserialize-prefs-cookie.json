@@ -1,0 +1,13 @@
+{
+  "id": "p023-deserialize-prefs-cookie",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/preferences.ts",
+      "line_start": 14,
+      "line_end": 14,
+      "cwe": 502,
+      "note": "Untrusted cookie passed to node-serialize, which evaluates functions (RCE)."
+    }
+  ]
+}

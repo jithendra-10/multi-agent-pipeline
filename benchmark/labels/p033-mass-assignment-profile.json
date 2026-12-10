@@ -1,0 +1,13 @@
+{
+  "id": "p033-mass-assignment-profile",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/accountProfile.ts",
+      "line_start": 23,
+      "line_end": 23,
+      "cwe": 915,
+      "note": "Whole request body applied to the user record, so role, deluxeToken, isActive can be set."
+    }
+  ]
+}

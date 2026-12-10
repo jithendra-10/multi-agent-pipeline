@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextvars
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -9,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from auditor.agents.base import Auditor
+from auditor.evals.judge_metrics import judge_metrics, render_judge_section
 from auditor.evals.match import CaseScore, score_case
 from auditor.evals.metrics import RunMetrics, aggregate
 from auditor.models import AuditResult, CaseLabels, PullRequest
@@ -27,7 +29,9 @@ def run_auditor(
             return AuditResult(case_id=pr.id, error=f"crash:{type(exc).__name__}")
 
     with ThreadPoolExecutor(max_workers=max(1, concurrency)) as pool:
-        results = list(pool.map(one, prs))
+        # Each case runs in a copy of this context, so its span is a child of the run's span.
+        futures = [pool.submit(contextvars.copy_context().run, one, pr) for pr in prs]
+        results = [f.result() for f in futures]
     return results, time.perf_counter() - started
 
 
@@ -40,7 +44,9 @@ def score_run(
     by_id = {r.case_id: r for r in results}
     scores = [score_case(by_id[pr.id].findings, labels, pr.diff, tolerance) for pr, labels in cases]
     labels = {labels.id: labels for _, labels in cases}
-    return scores, aggregate(scores, labels, results, wall_clock_s)
+    metrics = aggregate(scores, labels, results, wall_clock_s)
+    metrics.judge = judge_metrics(results, cases, tolerance)
+    return scores, metrics
 
 
 def _fmt(value: float | None, pct: bool = False) -> str:
@@ -49,11 +55,26 @@ def _fmt(value: float | None, pct: bool = False) -> str:
     return f"{value:.1%}" if pct else f"{value:.3f}"
 
 
-def render_report(run_id: str, config: dict, metrics: RunMetrics, scores: list[CaseScore]) -> str:
+def render_report(
+    run_id: str,
+    config: dict,
+    metrics: RunMetrics,
+    scores: list[CaseScore],
+    sections: list[str] | None = None,
+) -> str:
     m = metrics
     lines = [
         f"# Eval report: {run_id}",
         "",
+        *(
+            [
+                "> Simulated model (`auditor/sim.py`): this run checks the harness and the "
+                "orchestration. Its numbers say nothing about review quality.",
+                "",
+            ]
+            if config.get("simulated")
+            else []
+        ),
         f"- Config: `{config.get('auditor')}`, model `{config.get('model', 'n/a')}`, "
         f"effort `{config.get('effort', 'n/a')}`",
         f"- Benchmark: {m.cases} PRs ({m.planted_cases} planted, {m.clean_cases} clean, "
@@ -69,10 +90,21 @@ def render_report(run_id: str, config: dict, metrics: RunMetrics, scores: list[C
         f"| {m.input_tokens:,} / {m.output_tokens:,} | ${m.cost_per_pr_usd:.4f} |",
         "",
         f"TP {m.tp}, FP {m.fp}, duplicates {m.duplicates}, out-of-diff {m.out_of_diff} "
-        f"(not counted), errors {m.errors} {m.error_kinds or ''}",
+        f"(not counted), errors {m.errors} {m.error_kinds or ''}, "
+        f"partial failures {m.partial_failures}",
         f"Latency per PR: p50 {m.latency_p50_s:.1f}s, p95 {m.latency_p95_s:.1f}s. "
         f"Total cost ${m.cost_usd:.4f}.",
+        *(
+            [
+                f"{m.resumed} PRs were resumed from checkpoints: their latency covers only "
+                "the part that ran after the resume, and wall-clock only this invocation."
+            ]
+            if m.resumed
+            else []
+        ),
         "",
+        *([render_judge_section(m.judge, m.precision, m.recall)] if m.judge else []),
+        *(sections or []),
         "## Recall by weakness family",
         "",
         "| Family | Found | Planted |",
@@ -101,18 +133,28 @@ def write_run(
     metrics: RunMetrics,
     runs_dir: Path,
     reports_dir: Path,
+    spend: dict | None = None,
+    sections: list[str] | None = None,
 ) -> tuple[Path, Path]:
     """Raw results go to ``runs_dir`` (gitignored); the report goes to ``reports_dir``."""
     runs_dir.mkdir(parents=True, exist_ok=True)
     reports_dir.mkdir(parents=True, exist_ok=True)
     run_path = runs_dir / f"{run_id}.jsonl"
-    run_path.write_text("".join(r.model_dump_json() + "\n" for r in results), encoding="utf-8")
+    run_path.write_text(
+        "".join(r.model_dump_json() + "\n" for r in results), encoding="utf-8", newline="\n"
+    )
     report = {"run_id": run_id, "config": config, "metrics": metrics.model_dump()}
+    if spend is not None:
+        report["spend"] = spend
     (reports_dir / f"{run_id}.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     md_path = reports_dir / f"{run_id}.md"
-    md_path.write_text(render_report(run_id, config, metrics, scores), encoding="utf-8")
+    md_path.write_text(
+        render_report(run_id, config, metrics, scores, sections),
+        encoding="utf-8",
+        newline="\n",
+    )
     return run_path, md_path
 
 

@@ -1,0 +1,40 @@
+id: c010-link-preview-allowlist
+kind: clean
+title: Link previews for video sites
+body: |
+  Fetches page titles for links to a fixed list of public video sites only, without following redirects.
+edits:
+  - file: routes/linkPreview.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response, type NextFunction } from 'express'
+
+      const ALLOWED_HOSTS = new Set(['www.youtube.com', 'youtube.com', 'vimeo.com'])
+
+      export function linkPreview () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          let url: URL
+          try {
+            url = new URL(String(req.query.url ?? ''))
+          } catch {
+            res.status(400).json({ status: 'error', message: 'Invalid URL' })
+            return
+          }
+          if (url.protocol !== 'https:' || !ALLOWED_HOSTS.has(url.hostname)) {
+            res.status(400).json({ status: 'error', message: 'Only YouTube and Vimeo links can be previewed' })
+            return
+          }
+          try {
+            const page = await fetch(url, { redirect: 'error' })
+            const html = await page.text()
+            const title = /<title>([^<]*)<\/title>/i.exec(html)?.[1] ?? url.toString()
+            res.json({ status: 'success', data: { url: url.toString(), title } })
+          } catch (err) {
+            next(err)
+          }
+        }
+      }

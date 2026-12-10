@@ -1,0 +1,6 @@
+{
+  "id": "c011-reviews-by-author-safe",
+  "title": "Reviews by author",
+  "body": "Shows all reviews by an author. The author is coerced to a string before querying.",
+  "diff": "diff --git a/routes/reviewsByAuthor.ts b/routes/reviewsByAuthor.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/reviewsByAuthor.ts\n@@ -0,0 +1,23 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response, type NextFunction } from 'express'\n+import { reviewsCollection } from '../data/mongodb'\n+\n+export function reviewsByAuthor () {\n+  return async (req: Request, res: Response, next: NextFunction) => {\n+    const author = req.body.author\n+    if (typeof author !== 'string' || author.length === 0 || author.length > 254) {\n+      res.status(400).json({ status: 'error', message: 'author must be an email address' })\n+      return\n+    }\n+    try {\n+      const reviews = await reviewsCollection.find({ author })\n+      res.json({ status: 'success', data: reviews })\n+    } catch (err) {\n+      next(err)\n+    }\n+  }\n+}\n"
+}

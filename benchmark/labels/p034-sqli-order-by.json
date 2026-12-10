@@ -1,0 +1,13 @@
+{
+  "id": "p034-sqli-order-by",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/productSort.ts",
+      "line_start": 15,
+      "line_end": 15,
+      "cwe": 89,
+      "note": "Sort column from the query string injected as a raw SQL literal."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "p040-angular-bypass-sanitizer",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "frontend/src/app/review-preview/review-preview.component.ts",
+      "line_start": 20,
+      "line_end": 20,
+      "cwe": 79,
+      "note": "Review text from other users rendered as trusted HTML (stored XSS)."
+    }
+  ]
+}

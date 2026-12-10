@@ -181,7 +181,9 @@ def build_all(specs_dir: Path, target: Path, out_dir: Path) -> list[str]:
 
 
 def _write_json(path: Path, data: dict) -> None:
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 def load_cases(out_dir: Path) -> list[tuple[PullRequest, CaseLabels]]:

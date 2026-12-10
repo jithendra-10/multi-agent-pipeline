@@ -1,0 +1,6 @@
+{
+  "id": "p023-deserialize-prefs-cookie",
+  "title": "Persist UI preferences in a cookie",
+  "body": "Stores theme and language in a cookie so they survive logout.",
+  "diff": "diff --git a/routes/preferences.ts b/routes/preferences.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/preferences.ts\n@@ -0,0 +1,25 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response } from 'express'\n+import serialize from 'node-serialize'\n+\n+const defaults = { theme: 'dark', language: 'en' }\n+\n+export function getPreferences () {\n+  return (req: Request, res: Response) => {\n+    const raw = req.cookies.prefs\n+    const prefs = raw ? serialize.unserialize(Buffer.from(raw, 'base64').toString()) : defaults\n+    res.json({ status: 'success', data: { ...defaults, ...prefs } })\n+  }\n+}\n+\n+export function savePreferences () {\n+  return (req: Request, res: Response) => {\n+    const prefs = { theme: String(req.body.theme ?? defaults.theme), language: String(req.body.language ?? defaults.language) }\n+    res.cookie('prefs', Buffer.from(serialize.serialize(prefs)).toString('base64'), { httpOnly: true, sameSite: 'lax' })\n+    res.json({ status: 'success', data: prefs })\n+  }\n+}\n"
+}

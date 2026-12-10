@@ -1,0 +1,31 @@
+id: c013-product-sort-allowlist
+kind: clean
+title: Sortable product list
+body: |
+  Products can be sorted by name, price or creation date.
+edits:
+  - file: routes/productSort.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response, type NextFunction } from 'express'
+      import { ProductModel } from '../models/product'
+
+      const SORTABLE = new Set(['name', 'price', 'createdAt'])
+
+      export function listProductsSorted () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          const requested = String(req.query.sort ?? 'name')
+          const sort = SORTABLE.has(requested) ? requested : 'name'
+          const direction = req.query.dir === 'desc' ? 'DESC' : 'ASC'
+          try {
+            const products = await ProductModel.findAll({ order: [[sort, direction]] })
+            res.json({ status: 'success', data: products })
+          } catch (err) {
+            next(err)
+          }
+        }
+      }

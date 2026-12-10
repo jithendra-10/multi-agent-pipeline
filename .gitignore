@@ -17,6 +17,9 @@ build/
 # Data, models, run outputs
 data/raw/
 data/cache/
+data/checkpoints.sqlite*
+data/outbox/
+data/ledger/
 models/
 evals/runs/
 *.log

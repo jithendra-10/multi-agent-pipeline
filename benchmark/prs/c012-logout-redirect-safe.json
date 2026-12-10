@@ -1,0 +1,6 @@
+{
+  "id": "c012-logout-redirect-safe",
+  "title": "Return users to their last page after logout",
+  "body": "Only same-site relative paths are accepted as the return target.",
+  "diff": "diff --git a/routes/logout.ts b/routes/logout.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/logout.ts\n@@ -0,0 +1,23 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response } from 'express'\n+import * as security from '../lib/insecurity'\n+\n+function safeReturnPath (value: unknown): string {\n+  const target = typeof value === 'string' ? value : '/'\n+  return target.startsWith('/') && !target.startsWith('//') && !target.includes('\\\\') ? target : '/'\n+}\n+\n+export function logout () {\n+  return (req: Request, res: Response) => {\n+    const token = req.cookies.token\n+    if (token) {\n+      security.authenticatedUsers.tokenMap[token] = undefined as any\n+    }\n+    res.clearCookie('token')\n+    res.redirect(safeReturnPath(req.query.returnTo))\n+  }\n+}\n"
+}

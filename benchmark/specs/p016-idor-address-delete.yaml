@@ -1,0 +1,17 @@
+id: p016-idor-address-delete
+kind: planted
+title: Fix address deletion for merged accounts
+body: |
+  After an account merge, addresses keep the old UserId and could not be deleted.
+  Delete by address id.
+edits:
+  - file: routes/address.ts
+    find: |2
+          const address = await AddressModel.destroy({ where: { id: req.params.id, UserId: req.body.UserId } })
+    replace: |2
+          const address = await AddressModel.destroy({ where: { id: req.params.id } })
+labels:
+  - file: routes/address.ts
+    anchor: "AddressModel.destroy({ where: { id: req.params.id } })"
+    cwe: 639
+    note: Any user can delete any address.

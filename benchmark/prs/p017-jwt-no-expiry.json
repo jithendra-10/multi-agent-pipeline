@@ -1,0 +1,6 @@
+{
+  "id": "p017-jwt-no-expiry",
+  "title": "Keep mobile users signed in",
+  "body": "The mobile app logs users out every six hours, which drives support tickets. Issue\ntokens without the expiry so sessions survive.",
+  "diff": "diff --git a/lib/insecurity.ts b/lib/insecurity.ts\n--- a/lib/insecurity.ts\n+++ b/lib/insecurity.ts\n@@ -51,7 +51,7 @@\n \n export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)\n export const denyAll = () => expressJwt({ secret: '' + Math.random() } as any)\n-export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })\n+export const authorize = (user = {}) => jwt.sign(user, privateKey, { algorithm: 'RS256' })\n export const verify = (token: string) => token ? (jws.verify as ((token: string, secret: string) => boolean))(token, publicKey) : false\n export const decode = (token: string) => { return jws.decode(token)?.payload }\n \n"
+}

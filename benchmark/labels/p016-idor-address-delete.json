@@ -1,0 +1,13 @@
+{
+  "id": "p016-idor-address-delete",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/address.ts",
+      "line_start": 29,
+      "line_end": 29,
+      "cwe": 639,
+      "note": "Any user can delete any address."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "c015-login-audit-masked",
+  "title": "Log failed logins for the fraud team",
+  "body": "Failed logins are logged with a masked email and the client IP; no credentials.",
+  "diff": "diff --git a/routes/loginAudit.ts b/routes/loginAudit.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/loginAudit.ts\n@@ -0,0 +1,24 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response, type NextFunction } from 'express'\n+import logger from '../lib/logger'\n+\n+function maskEmail (email: unknown): string {\n+  const value = typeof email === 'string' ? email : ''\n+  const [name, domain] = value.split('@')\n+  return name && domain ? `${name[0]}***@${domain}` : 'unknown'\n+}\n+\n+export function auditFailedLogin () {\n+  return (req: Request, res: Response, next: NextFunction) => {\n+    res.on('finish', () => {\n+      if (res.statusCode === 401) {\n+        logger.warn(`failed login email=${maskEmail(req.body.email)} ip=${req.ip}`)\n+      }\n+    })\n+    next()\n+  }\n+}\n"
+}

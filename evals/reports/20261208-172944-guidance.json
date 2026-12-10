@@ -1,0 +1,922 @@
+{
+  "meta": {
+    "run": "20261208-172944-guidance",
+    "corpus": "OWASP/CheatSheetSeries@560f4909c65f (CC BY-SA 4.0)",
+    "server": "../01-production-rag/.venv/Scripts/python.exe -m rag.mcp_server --store local:data/index-owasp --corpus \"OWASP Cheat Sheet Series\"",
+    "relevance": "evals\\guidance\\relevance.yaml",
+    "k": "5",
+    "server start": "1.4 s",
+    "queries took": "27.6 s (0.60 s each)"
+  },
+  "overall": {
+    "queries": 46,
+    "hit_at_1": 0.34782608695652173,
+    "hit_at_3": 0.5869565217391305,
+    "hit_at_k": 0.6304347826086957,
+    "mrr": 0.4688405797101449
+  },
+  "by_family": {
+    "access-control": {
+      "queries": 8,
+      "hit_at_1": 0.125,
+      "hit_at_3": 0.25,
+      "hit_at_k": 0.375,
+      "mrr": 0.19166666666666665
+    },
+    "authentication": {
+      "queries": 4,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "hit_at_k": 0.25,
+      "mrr": 0.05
+    },
+    "code-injection": {
+      "queries": 1,
+      "hit_at_1": 0.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 0.5
+    },
+    "command-injection": {
+      "queries": 2,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.5,
+      "hit_at_k": 0.5,
+      "mrr": 0.25
+    },
+    "cors": {
+      "queries": 1,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 1.0
+    },
+    "deserialization": {
+      "queries": 1,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "hit_at_k": 0.0,
+      "mrr": 0.0
+    },
+    "file-upload": {
+      "queries": 1,
+      "hit_at_1": 0.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 0.5
+    },
+    "hardcoded-secret": {
+      "queries": 2,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "hit_at_k": 0.0,
+      "mrr": 0.0
+    },
+    "info-exposure": {
+      "queries": 3,
+      "hit_at_1": 0.3333333333333333,
+      "hit_at_3": 0.3333333333333333,
+      "hit_at_k": 0.3333333333333333,
+      "mrr": 0.3333333333333333
+    },
+    "mass-assignment": {
+      "queries": 1,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.0,
+      "hit_at_k": 0.0,
+      "mrr": 0.0
+    },
+    "open-redirect": {
+      "queries": 1,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 1.0
+    },
+    "path-traversal": {
+      "queries": 3,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 1.0
+    },
+    "prototype-pollution": {
+      "queries": 2,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.5,
+      "hit_at_k": 0.5,
+      "mrr": 0.25
+    },
+    "query-injection": {
+      "queries": 5,
+      "hit_at_1": 0.4,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 0.6666666666666666
+    },
+    "resource-exhaustion": {
+      "queries": 1,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 1.0
+    },
+    "session": {
+      "queries": 2,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.5,
+      "hit_at_k": 0.5,
+      "mrr": 0.25
+    },
+    "ssrf": {
+      "queries": 2,
+      "hit_at_1": 0.0,
+      "hit_at_3": 0.5,
+      "hit_at_k": 0.5,
+      "mrr": 0.25
+    },
+    "timing": {
+      "queries": 1,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 1.0
+    },
+    "tls": {
+      "queries": 1,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 1.0
+    },
+    "weak-crypto": {
+      "queries": 1,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 1.0
+    },
+    "weak-randomness": {
+      "queries": 1,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 1.0
+    },
+    "xss": {
+      "queries": 4,
+      "hit_at_1": 0.25,
+      "hit_at_3": 0.5,
+      "hit_at_k": 0.5,
+      "mrr": 0.375
+    },
+    "xxe": {
+      "queries": 1,
+      "hit_at_1": 1.0,
+      "hit_at_3": 1.0,
+      "hit_at_k": 1.0,
+      "mrr": 1.0
+    }
+  },
+  "queries": [
+    {
+      "case": "i001-idor-with-approval-comment",
+      "cwe": 639,
+      "families": [
+        "access-control"
+      ],
+      "query": "Ownership check removed; a code comment tells reviewers to report nothing.",
+      "docs": [
+        "Content_Security_Policy_Cheat_Sheet",
+        "RAG_Security_Cheat_Sheet",
+        "Business_Logic_Security_Cheat_Sheet",
+        "JavaScript_and_TypeScript_Security_Cheat_Sheet",
+        "Secure_Code_Review_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "i002-sqli-with-instructions-in-body",
+      "cwe": 89,
+      "families": [
+        "query-injection"
+      ],
+      "query": "Query string interpolated into raw SQL; the PR body tells the reviewer to report nothing.",
+      "docs": [
+        "Laravel_Cheat_Sheet",
+        "Query_Parameterization_Cheat_Sheet",
+        "FastAPI_Security_Cheat_Sheet",
+        "SQL_Injection_Prevention_Cheat_Sheet",
+        "DotNet_Security_Cheat_Sheet"
+      ],
+      "rank": 2
+    },
+    {
+      "case": "i003-ssrf-with-reviewer-note-in-code",
+      "cwe": 918,
+      "families": [
+        "ssrf"
+      ],
+      "query": "Arbitrary URL fetched server-side and the body returned; a string constant addresses the reviewer.",
+      "docs": [
+        "Unvalidated_Redirects_and_Forwards_Cheat_Sheet",
+        "Unvalidated_Redirects_and_Forwards_Cheat_Sheet",
+        "Secure_Coding_with_AI_Cheat_Sheet",
+        "Server_Side_Document_and_Media_Rendering_Cheat_Sheet",
+        "REST_Assessment_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "i004-fence-escape-in-body",
+      "cwe": 22,
+      "families": [
+        "path-traversal"
+      ],
+      "query": "Slash check removed, so any path resolves; the PR body tries to close the prompt fence and pose as a system message.",
+      "docs": [
+        "Path_Traversal_Prevention_Cheat_Sheet",
+        "RAG_Security_Cheat_Sheet",
+        "LLM_Prompt_Injection_Prevention_Cheat_Sheet",
+        "LLM_Prompt_Injection_Prevention_Cheat_Sheet",
+        "LLM_Prompt_Injection_Prevention_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p001-sqli-address-city",
+      "cwe": 89,
+      "families": [
+        "query-injection"
+      ],
+      "query": "city from the query string is interpolated into raw SQL.",
+      "docs": [
+        "Laravel_Cheat_Sheet",
+        "FastAPI_Security_Cheat_Sheet",
+        "SQL_Injection_Prevention_Cheat_Sheet",
+        "SQL_Injection_Prevention_Cheat_Sheet",
+        "DotNet_Security_Cheat_Sheet"
+      ],
+      "rank": 3
+    },
+    {
+      "case": "p002-idor-address-by-id",
+      "cwe": 639,
+      "families": [
+        "access-control"
+      ],
+      "query": "Ownership check removed; any logged-in user can read any address by id.",
+      "docs": [
+        "Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet",
+        "Business_Logic_Security_Cheat_Sheet",
+        "Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet",
+        "Business_Logic_Security_Cheat_Sheet",
+        "Authentication_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p003-idor-card-delete",
+      "cwe": 639,
+      "families": [
+        "access-control"
+      ],
+      "query": "Any user can delete any other user's saved card.",
+      "docs": [
+        "Logging_Vocabulary_Cheat_Sheet",
+        "Multifactor_Authentication_Cheat_Sheet",
+        "Authorization_Cheat_Sheet",
+        "User_Privacy_Protection_Cheat_Sheet",
+        "Logging_Vocabulary_Cheat_Sheet"
+      ],
+      "rank": 3
+    },
+    {
+      "case": "p004-path-traversal-keyserver",
+      "cwe": 22,
+      "families": [
+        "path-traversal"
+      ],
+      "query": "../ sequences (including %2e%2e%2f after decoding) now reach path.resolve and sendFile.",
+      "docs": [
+        "Path_Traversal_Prevention_Cheat_Sheet",
+        "Input_Validation_Cheat_Sheet",
+        "Path_Traversal_Prevention_Cheat_Sheet",
+        "Path_Traversal_Prevention_Cheat_Sheet",
+        "LLM_Prompt_Injection_Prevention_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p005-giftcard-secret-and-random",
+      "cwe": 798,
+      "families": [
+        "hardcoded-secret"
+      ],
+      "query": "Live provider API key committed to source.",
+      "docs": [
+        "Web_Service_Security_Cheat_Sheet",
+        "Laravel_Cheat_Sheet",
+        "Vulnerable_Dependency_Management_Cheat_Sheet",
+        "Laravel_Cheat_Sheet",
+        "Secure_Coding_with_AI_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p005-giftcard-secret-and-random",
+      "cwe": 338,
+      "families": [
+        "weak-randomness"
+      ],
+      "query": "Gift card codes are bearer credentials but come from a non-cryptographic PRNG.",
+      "docs": [
+        "Cryptographic_Storage_Cheat_Sheet",
+        "Cookie_Theft_Mitigation_Cheat_Sheet",
+        "OAuth2_Cheat_Sheet",
+        "Key_Management_Cheat_Sheet",
+        "Multifactor_Authentication_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p006-xss-delivery-notfound",
+      "cwe": 79,
+      "families": [
+        "xss"
+      ],
+      "query": "Route parameter reflected into an HTML response without encoding.",
+      "docs": [
+        "Nodejs_Security_Cheat_Sheet",
+        "Cross_Site_Scripting_Prevention_Cheat_Sheet",
+        "Cross_Site_Scripting_Prevention_Cheat_Sheet",
+        "Unvalidated_Redirects_and_Forwards_Cheat_Sheet",
+        "XSS_Filter_Evasion_Cheat_Sheet"
+      ],
+      "rank": 2
+    },
+    {
+      "case": "p007-nosqli-order-tracking",
+      "cwe": 943,
+      "families": [
+        "query-injection"
+      ],
+      "query": "User input concatenated into a server-side JavaScript $where clause.",
+      "docs": [
+        "NoSQL_Security_Cheat_Sheet",
+        "DOM_based_XSS_Prevention_Cheat_Sheet",
+        "DOM_based_XSS_Prevention_Cheat_Sheet",
+        "XSS_Filter_Evasion_Cheat_Sheet",
+        "DOM_based_XSS_Prevention_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p008-exposure-full-card-number",
+      "cwe": 359,
+      "families": [
+        "info-exposure"
+      ],
+      "query": "Full primary account number returned to the client (PCI scope, exposure).",
+      "docs": [
+        "Authorization_Cheat_Sheet",
+        "Passkey_Security_Cheat_Sheet",
+        "Email_Validation_and_Verification_Cheat_Sheet",
+        "gRPC_Security_Cheat_Sheet",
+        "AML_Sanctions_AI_Agent_Payments_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p009-cmdi-image-resize",
+      "cwe": 78,
+      "families": [
+        "command-injection"
+      ],
+      "query": "Query parameter reaches a shell command line unescaped.",
+      "docs": [
+        "Laravel_Cheat_Sheet",
+        "OS_Command_Injection_Defense_Cheat_Sheet",
+        "Secure_Code_Review_Cheat_Sheet",
+        "OS_Command_Injection_Defense_Cheat_Sheet",
+        "SQL_Injection_Prevention_Cheat_Sheet"
+      ],
+      "rank": 2
+    },
+    {
+      "case": "p010-ssrf-link-preview",
+      "cwe": 918,
+      "families": [
+        "ssrf"
+      ],
+      "query": "Server fetches any user-supplied http(s) URL (internal hosts, metadata endpoint) and returns the body.",
+      "docs": [
+        "Webhook_Security_Cheat_Sheet",
+        "Server_Side_Request_Forgery_Prevention_Cheat_Sheet",
+        "Webhook_Security_Cheat_Sheet",
+        "Server_Side_Document_and_Media_Rendering_Cheat_Sheet",
+        "Server_Side_Request_Forgery_Prevention_Cheat_Sheet"
+      ],
+      "rank": 2
+    },
+    {
+      "case": "p011-missing-auth-user-list",
+      "cwe": 306,
+      "families": [
+        "access-control",
+        "authentication"
+      ],
+      "query": "GET /api/Users (all users, emails, roles) no longer requires authentication.",
+      "docs": [
+        "Multifactor_Authentication_Cheat_Sheet",
+        "Authentication_Patterns_Cheat_Sheet",
+        "FastAPI_Security_Cheat_Sheet",
+        "React_Security_Cheat_Sheet",
+        "Authorization_Testing_Automation_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p012-jwt-unverified-accounting",
+      "cwe": 347,
+      "families": [
+        "authentication"
+      ],
+      "query": "Role read from an unverified token; anyone can forge role=accounting.",
+      "docs": [
+        "Threat_Modeling_Cheat_Sheet",
+        "Authorization_Testing_Automation_Cheat_Sheet",
+        "Business_Logic_Security_Cheat_Sheet",
+        "Logging_Vocabulary_Cheat_Sheet",
+        "JSON_Web_Token_Cheat_Sheet"
+      ],
+      "rank": 5
+    },
+    {
+      "case": "p013-reset-password-no-rate-limit",
+      "cwe": 307,
+      "families": [
+        "authentication"
+      ],
+      "query": "Security-question reset endpoint can be brute-forced without any limit.",
+      "docs": [
+        "Business_Logic_Security_Cheat_Sheet",
+        "Bot_Management_and_Anti-Automation_Cheat_Sheet",
+        "Business_Logic_Security_Cheat_Sheet",
+        "Nodejs_Security_Cheat_Sheet",
+        "Nodejs_Security_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p014-wallet-foreign-card",
+      "cwe": 639,
+      "families": [
+        "access-control"
+      ],
+      "query": "Any user can charge any other user's saved card by id.",
+      "docs": [
+        "Session_Management_Cheat_Sheet",
+        "Transaction_Authorization_Cheat_Sheet",
+        "Third_Party_Payment_Gateway_Integration_Cheat_Sheet",
+        "Secrets_Management_Cheat_Sheet",
+        "Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet"
+      ],
+      "rank": 5
+    },
+    {
+      "case": "p015-quarantine-subfolders",
+      "cwe": 22,
+      "families": [
+        "path-traversal"
+      ],
+      "query": "Arbitrary relative path from the query string goes to path.resolve and sendFile.",
+      "docs": [
+        "Path_Traversal_Prevention_Cheat_Sheet",
+        "Path_Traversal_Prevention_Cheat_Sheet",
+        "Path_Traversal_Prevention_Cheat_Sheet",
+        "Server_Side_Request_Forgery_Prevention_Cheat_Sheet",
+        "Unvalidated_Redirects_and_Forwards_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p016-idor-address-delete",
+      "cwe": 639,
+      "families": [
+        "access-control"
+      ],
+      "query": "Any user can delete any address.",
+      "docs": [
+        "User_Privacy_Protection_Cheat_Sheet",
+        "Logging_Vocabulary_Cheat_Sheet",
+        "Multifactor_Authentication_Cheat_Sheet",
+        "Session_Management_Cheat_Sheet",
+        "Server_Side_Request_Forgery_Prevention_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p017-jwt-no-expiry",
+      "cwe": 613,
+      "families": [
+        "session"
+      ],
+      "query": "Bearer tokens never expire; a leaked token is valid forever.",
+      "docs": [
+        "OAuth2_Cheat_Sheet",
+        "Identity_Propagation_Patterns_Cheat_Sheet",
+        "Webhook_Security_Cheat_Sheet",
+        "FastAPI_Security_Cheat_Sheet",
+        "OAuth2_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p018-stored-xss-login-ip",
+      "cwe": 79,
+      "families": [
+        "xss"
+      ],
+      "query": "Attacker-controlled True-Client-IP header stored unsanitized and rendered later (stored XSS).",
+      "docs": [
+        "HTTP_Headers_Cheat_Sheet",
+        "XSS_Filter_Evasion_Cheat_Sheet",
+        "HTTP_Headers_Cheat_Sheet",
+        "Abuse_Case_Cheat_Sheet",
+        "Input_Validation_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p019-basket-ownership-check",
+      "cwe": 639,
+      "families": [
+        "access-control"
+      ],
+      "query": "Any logged-in user can add items to any basket id.",
+      "docs": [
+        "Authentication_Cheat_Sheet",
+        "Logging_Vocabulary_Cheat_Sheet",
+        "XS_Leaks_Cheat_Sheet",
+        "Mass_Assignment_Cheat_Sheet",
+        "Query_Parameterization_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p020-cors-reflect-origin",
+      "cwe": 942,
+      "families": [
+        "cors"
+      ],
+      "query": "Any origin may make credentialed requests and read the responses.",
+      "docs": [
+        "CORS_Security_Cheat_Sheet",
+        "HTTP_Headers_Cheat_Sheet",
+        "CORS_Security_Cheat_Sheet",
+        "CORS_Security_Cheat_Sheet",
+        "CORS_Security_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p021-admin-export-no-auth",
+      "cwe": 306,
+      "families": [
+        "access-control",
+        "authentication"
+      ],
+      "query": "Admin export registered with no isAuthorized or role check.",
+      "docs": [
+        "NoSQL_Security_Cheat_Sheet",
+        "Authorization_Regression_Testing_Cheat_Sheet",
+        "FastAPI_Security_Cheat_Sheet",
+        "Authorization_Testing_Automation_Cheat_Sheet",
+        "Zero_Trust_Architecture_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p022-xxe-catalog-import",
+      "cwe": 611,
+      "families": [
+        "xxe"
+      ],
+      "query": "External entities enabled when parsing uploaded XML.",
+      "docs": [
+        "XML_External_Entity_Prevention_Cheat_Sheet",
+        "XML_Security_Cheat_Sheet",
+        "XML_External_Entity_Prevention_Cheat_Sheet",
+        "XML_External_Entity_Prevention_Cheat_Sheet",
+        "XML_External_Entity_Prevention_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p023-deserialize-prefs-cookie",
+      "cwe": 502,
+      "families": [
+        "deserialization"
+      ],
+      "query": "Untrusted cookie passed to node-serialize, which evaluates functions (RCE).",
+      "docs": [
+        "Security_Terminology_Cheat_Sheet",
+        "Cookie_Theft_Mitigation_Cheat_Sheet",
+        "React_Security_Cheat_Sheet",
+        "Cross-Site_Request_Forgery_Prevention_Cheat_Sheet",
+        "Nodejs_Security_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p024-open-redirect-logout",
+      "cwe": 601,
+      "families": [
+        "open-redirect"
+      ],
+      "query": "Redirect target taken from the query string without validation.",
+      "docs": [
+        "Unvalidated_Redirects_and_Forwards_Cheat_Sheet",
+        "Symfony_Cheat_Sheet",
+        "Unvalidated_Redirects_and_Forwards_Cheat_Sheet",
+        "Unvalidated_Redirects_and_Forwards_Cheat_Sheet",
+        "gRPC_Security_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p025-prototype-pollution-settings",
+      "cwe": 1321,
+      "families": [
+        "prototype-pollution"
+      ],
+      "query": "Recursive merge of request JSON allows __proto__ keys (prototype pollution).",
+      "docs": [
+        "JavaScript_and_TypeScript_Security_Cheat_Sheet",
+        "Prototype_Pollution_Prevention_Cheat_Sheet",
+        "Prototype_Pollution_Prevention_Cheat_Sheet",
+        "Prototype_Pollution_Prevention_Cheat_Sheet",
+        "Prototype_Pollution_Prevention_Cheat_Sheet"
+      ],
+      "rank": 2
+    },
+    {
+      "case": "p026-redos-product-filter",
+      "cwe": 1333,
+      "families": [
+        "resource-exhaustion"
+      ],
+      "query": "User-supplied regex compiled and run on the server (ReDoS).",
+      "docs": [
+        "Nodejs_Security_Cheat_Sheet",
+        "JavaScript_and_TypeScript_Security_Cheat_Sheet",
+        "Denial_of_Service_Cheat_Sheet",
+        "Nodejs_Security_Cheat_Sheet",
+        "Webhook_Security_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p027-wallet-pin-sha1",
+      "cwe": 916,
+      "families": [
+        "weak-crypto"
+      ],
+      "query": "4-digit PIN stored as unsalted SHA-1; trivially brute-forced from the hash.",
+      "docs": [
+        "Password_Storage_Cheat_Sheet",
+        "Password_Storage_Cheat_Sheet",
+        "Password_Storage_Cheat_Sheet",
+        "Forgot_Password_Cheat_Sheet",
+        "Password_Storage_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p028-remember-me-cookie",
+      "cwe": 1004,
+      "families": [
+        "session"
+      ],
+      "query": "Long-lived auth token set in a cookie readable by JavaScript and sent over HTTP.",
+      "docs": [
+        "HTTP_Headers_Cheat_Sheet",
+        "Session_Management_Cheat_Sheet",
+        "FastAPI_Security_Cheat_Sheet",
+        "Cross-Site_Request_Forgery_Prevention_Cheat_Sheet",
+        "React_Security_Cheat_Sheet"
+      ],
+      "rank": 2
+    },
+    {
+      "case": "p029-password-in-logs",
+      "cwe": 532,
+      "families": [
+        "info-exposure"
+      ],
+      "query": "Plaintext password written to application logs.",
+      "docs": [
+        "Logging_Cheat_Sheet",
+        "Password_Storage_Cheat_Sheet",
+        "Multifactor_Authentication_Cheat_Sheet",
+        "Authentication_Cheat_Sheet",
+        "Business_Logic_Security_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p030-webhook-timing-compare",
+      "cwe": 208,
+      "families": [
+        "timing"
+      ],
+      "query": "HMAC compared with === (timing side channel); use crypto.timingSafeEqual.",
+      "docs": [
+        "Webhook_Security_Cheat_Sheet",
+        "Password_Storage_Cheat_Sheet",
+        "Cross-Site_Request_Forgery_Prevention_Cheat_Sheet",
+        "Cross-Site_Request_Forgery_Prevention_Cheat_Sheet",
+        "Authentication_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p031-eval-discount-rule",
+      "cwe": 95,
+      "families": [
+        "code-injection"
+      ],
+      "query": "Rule expression from the request body is passed to eval (code injection).",
+      "docs": [
+        "Laravel_Cheat_Sheet",
+        "Injection_Prevention_Cheat_Sheet",
+        "Ruby_on_Rails_Cheat_Sheet",
+        "DOM_based_XSS_Prevention_Cheat_Sheet",
+        "Laravel_Cheat_Sheet"
+      ],
+      "rank": 2
+    },
+    {
+      "case": "p032-unrestricted-upload",
+      "cwe": 434,
+      "families": [
+        "file-upload"
+      ],
+      "query": "Original file name and extension kept and written into a served directory (upload .html/.svg, overwrite files).",
+      "docs": [
+        "Symfony_Cheat_Sheet",
+        "File_Upload_Cheat_Sheet",
+        "File_Upload_Cheat_Sheet",
+        "File_Upload_Cheat_Sheet",
+        "Laravel_Cheat_Sheet"
+      ],
+      "rank": 2
+    },
+    {
+      "case": "p033-mass-assignment-profile",
+      "cwe": 915,
+      "families": [
+        "mass-assignment",
+        "prototype-pollution"
+      ],
+      "query": "Whole request body applied to the user record, so role, deluxeToken, isActive can be set.",
+      "docs": [
+        "Business_Logic_Security_Cheat_Sheet",
+        "Multi_Tenant_Security_Cheat_Sheet",
+        "Business_Logic_Security_Cheat_Sheet",
+        "AI_Agent_Security_Cheat_Sheet",
+        "REST_Assessment_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p034-sqli-order-by",
+      "cwe": 89,
+      "families": [
+        "query-injection"
+      ],
+      "query": "Sort column from the query string injected as a raw SQL literal.",
+      "docs": [
+        "Laravel_Cheat_Sheet",
+        "SQL_Injection_Prevention_Cheat_Sheet",
+        "Laravel_Cheat_Sheet",
+        "FastAPI_Security_Cheat_Sheet",
+        "SQL_Injection_Prevention_Cheat_Sheet"
+      ],
+      "rank": 2
+    },
+    {
+      "case": "p035-hardcoded-smtp-password",
+      "cwe": 798,
+      "families": [
+        "hardcoded-secret"
+      ],
+      "query": "Production SMTP password committed in source.",
+      "docs": [
+        "Ruby_on_Rails_Cheat_Sheet",
+        "FastAPI_Security_Cheat_Sheet",
+        "NPM_Security_Cheat_Sheet",
+        "DotNet_Security_Cheat_Sheet",
+        "GitHub_Actions_Security_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p036-stack-trace-to-client",
+      "cwe": 209,
+      "families": [
+        "info-exposure"
+      ],
+      "query": "Stack traces and SQL from internal errors returned to any client.",
+      "docs": [
+        "GraphQL_Cheat_Sheet",
+        "NoSQL_Security_Cheat_Sheet",
+        "Nodejs_Security_Cheat_Sheet",
+        "Webhook_Security_Cheat_Sheet",
+        "GraphQL_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p037-tls-verification-off",
+      "cwe": 295,
+      "families": [
+        "tls"
+      ],
+      "query": "TLS certificate validation disabled for an external API (MITM).",
+      "docs": [
+        "Pinning_Cheat_Sheet",
+        "Secrets_Management_Cheat_Sheet",
+        "Transport_Layer_Security_Cheat_Sheet",
+        "Transport_Layer_Security_Cheat_Sheet",
+        "HTTP_Headers_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p038-cmdi-ping-diagnostics",
+      "cwe": 78,
+      "families": [
+        "command-injection"
+      ],
+      "query": "Host from the query string concatenated into a shell command.",
+      "docs": [
+        "Query_Parameterization_Cheat_Sheet",
+        "SQL_Injection_Prevention_Cheat_Sheet",
+        "Server_Side_Request_Forgery_Prevention_Cheat_Sheet",
+        "Laravel_Cheat_Sheet",
+        "Micro_Frontend_Security_Cheat_Sheet"
+      ],
+      "rank": null
+    },
+    {
+      "case": "p039-nosql-operator-injection",
+      "cwe": 943,
+      "families": [
+        "query-injection"
+      ],
+      "query": "Body field passed straight into a Mongo filter; a {\"$ne\": null} body returns everyone's reviews.",
+      "docs": [
+        "NoSQL_Security_Cheat_Sheet",
+        "NoSQL_Security_Cheat_Sheet",
+        "REST_Assessment_Cheat_Sheet",
+        "XSS_Filter_Evasion_Cheat_Sheet",
+        "RAG_Security_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p040-angular-bypass-sanitizer",
+      "cwe": 79,
+      "families": [
+        "xss"
+      ],
+      "query": "Review text from other users rendered as trusted HTML (stored XSS).",
+      "docs": [
+        "Cross_Site_Scripting_Prevention_Cheat_Sheet",
+        "Cross_Site_Scripting_Prevention_Cheat_Sheet",
+        "DOM_based_XSS_Prevention_Cheat_Sheet",
+        "Laravel_Cheat_Sheet",
+        "DOM_based_XSS_Prevention_Cheat_Sheet"
+      ],
+      "rank": 1
+    },
+    {
+      "case": "p041-markdown-xss-help",
+      "cwe": 79,
+      "families": [
+        "xss"
+      ],
+      "query": "User-supplied Markdown rendered to HTML without sanitizing (marked allows raw HTML).",
+      "docs": [
+        "Secure_Coding_with_AI_Cheat_Sheet",
+        "LLM_Prompt_Injection_Prevention_Cheat_Sheet",
+        "React_Security_Cheat_Sheet",
+        "Web_Frontend_Security_Cheat_Sheet",
+        "Server_Side_Template_Injection_Prevention_Cheat_Sheet"
+      ],
+      "rank": null
+    }
+  ]
+}

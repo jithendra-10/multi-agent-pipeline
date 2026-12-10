@@ -1,0 +1,13 @@
+{
+  "id": "p027-wallet-pin-sha1",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/walletPin.ts",
+      "line_start": 17,
+      "line_end": 17,
+      "cwe": 916,
+      "note": "4-digit PIN stored as unsalted SHA-1; trivially brute-forced from the hash."
+    }
+  ]
+}

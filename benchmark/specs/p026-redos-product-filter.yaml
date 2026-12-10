@@ -1,0 +1,29 @@
+id: p026-redos-product-filter
+kind: planted
+title: Regex search for product names
+body: |
+  Power users asked for regex search in the product list.
+edits:
+  - file: routes/productFilter.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response, type NextFunction } from 'express'
+      import { ProductModel } from '../models/product'
+
+      export function filterProducts () {
+        return async (req: Request, res: Response, next: NextFunction) => {
+          const pattern = String(req.query.pattern ?? '.*')
+          const matcher = new RegExp(pattern, 'i')
+          const products = await ProductModel.findAll()
+          res.json({ status: 'success', data: products.filter(p => matcher.test(p.name)) })
+        }
+      }
+labels:
+  - file: routes/productFilter.ts
+    anchor: "new RegExp(pattern, 'i')"
+    cwe: 1333
+    note: User-supplied regex compiled and run on the server (ReDoS).

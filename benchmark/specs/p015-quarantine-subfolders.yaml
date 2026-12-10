@@ -1,0 +1,21 @@
+id: p015-quarantine-subfolders
+kind: planted
+title: Serve quarantined files from subfolders
+body: |
+  Quarantined uploads are now grouped into dated subfolders. Allow nested paths.
+edits:
+  - file: routes/quarantineServer.ts
+    find: |2
+          const file = params.file
+
+          if (!file.includes('/')) {
+    replace: |2
+          const file = String(query.path ?? params.file)
+
+          if (file.length > 0) {
+labels:
+  - file: routes/quarantineServer.ts
+    anchor: "const file = String(query.path ?? params.file)"
+    lines: 3
+    cwe: 22
+    note: Arbitrary relative path from the query string goes to path.resolve and sendFile.

@@ -1,0 +1,13 @@
+{
+  "id": "p041-markdown-xss-help",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/helpPreview.ts",
+      "line_start": 12,
+      "line_end": 12,
+      "cwe": 79,
+      "note": "User-supplied Markdown rendered to HTML without sanitizing (marked allows raw HTML)."
+    }
+  ]
+}

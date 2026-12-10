@@ -1,0 +1,9 @@
+# A local Semgrep rule for the scanner tests: runs offline, no registry download.
+rules:
+  - id: raw-sql-query
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: a query reaches db.query; check how it is built
+    pattern: db.query(...)
+    metadata:
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"

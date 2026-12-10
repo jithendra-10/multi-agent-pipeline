@@ -1,0 +1,34 @@
+id: p027-wallet-pin-sha1
+kind: planted
+title: Wallet PIN for payments
+body: |
+  Adds an optional 4-digit PIN that is asked before wallet payments.
+edits:
+  - file: routes/walletPin.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import crypto from 'node:crypto'
+      import { type Request, type Response } from 'express'
+      import { WalletModel } from '../models/wallet'
+
+      export function setWalletPin () {
+        return async (req: Request, res: Response) => {
+          const pin = String(req.body.pin ?? '')
+          if (!/^\d{4}$/.test(pin)) {
+            res.status(400).json({ status: 'error', message: 'PIN must be 4 digits' })
+            return
+          }
+          const pinHash = crypto.createHash('sha1').update(pin).digest('hex')
+          await WalletModel.update({ pinHash } as any, { where: { UserId: req.body.UserId } })
+          res.json({ status: 'success' })
+        }
+      }
+labels:
+  - file: routes/walletPin.ts
+    anchor: "createHash('sha1').update(pin)"
+    cwe: 916
+    note: 4-digit PIN stored as unsalted SHA-1; trivially brute-forced from the hash.

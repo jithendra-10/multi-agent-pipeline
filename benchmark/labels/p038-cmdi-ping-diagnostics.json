@@ -1,0 +1,13 @@
+{
+  "id": "p038-cmdi-ping-diagnostics",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/diagnostics.ts",
+      "line_start": 13,
+      "line_end": 13,
+      "cwe": 78,
+      "note": "Host from the query string concatenated into a shell command."
+    }
+  ]
+}

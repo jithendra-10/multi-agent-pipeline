@@ -1,0 +1,13 @@
+{
+  "id": "p030-webhook-timing-compare",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/paymentWebhook.ts",
+      "line_start": 14,
+      "line_end": 14,
+      "cwe": 208,
+      "note": "HMAC compared with === (timing side channel); use crypto.timingSafeEqual."
+    }
+  ]
+}

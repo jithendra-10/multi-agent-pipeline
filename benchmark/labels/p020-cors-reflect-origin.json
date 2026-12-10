@@ -1,0 +1,13 @@
+{
+  "id": "p020-cors-reflect-origin",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "server.ts",
+      "line_start": 184,
+      "line_end": 184,
+      "cwe": 942,
+      "note": "Any origin may make credentialed requests and read the responses."
+    }
+  ]
+}

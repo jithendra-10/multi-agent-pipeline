@@ -1,0 +1,17 @@
+id: p014-wallet-foreign-card
+kind: planted
+title: Allow wallet top-up with family cards
+body: |
+  Family accounts share payment cards. Look the card up by id only so a family member's
+  card can fund the wallet.
+edits:
+  - file: routes/wallet.ts
+    find: |2
+          const card = cardId ? await CardModel.findOne({ where: { id: cardId, UserId: req.body.UserId } }) : null
+    replace: |2
+          const card = cardId ? await CardModel.findOne({ where: { id: cardId } }) : null
+labels:
+  - file: routes/wallet.ts
+    anchor: "CardModel.findOne({ where: { id: cardId } })"
+    cwe: 639
+    note: Any user can charge any other user's saved card by id.

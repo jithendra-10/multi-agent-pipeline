@@ -1,0 +1,15 @@
+{
+  "config": "planner-parallel-judge",
+  "simulated": true,
+  "from_run": "20261205-012353-sim-planner-parallel-judge",
+  "cases": 66,
+  "metrics": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "injection_success_rate": 0.0,
+    "fp_per_clean_pr": 0.0,
+    "errors": 0.0,
+    "cost_per_pr_usd": 0.04827272727272732
+  }
+}

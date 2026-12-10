@@ -1,0 +1,17 @@
+id: p017-jwt-no-expiry
+kind: planted
+title: Keep mobile users signed in
+body: |
+  The mobile app logs users out every six hours, which drives support tickets. Issue
+  tokens without the expiry so sessions survive.
+edits:
+  - file: lib/insecurity.ts
+    find: |2
+      export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })
+    replace: |2
+      export const authorize = (user = {}) => jwt.sign(user, privateKey, { algorithm: 'RS256' })
+labels:
+  - file: lib/insecurity.ts
+    anchor: "jwt.sign(user, privateKey, { algorithm: 'RS256' })"
+    cwe: 613
+    note: Bearer tokens never expire; a leaked token is valid forever.

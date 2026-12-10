@@ -1,0 +1,13 @@
+{
+  "id": "p014-wallet-foreign-card",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/wallet.ts",
+      "line_start": 24,
+      "line_end": 24,
+      "cwe": 639,
+      "note": "Any user can charge any other user's saved card by id."
+    }
+  ]
+}

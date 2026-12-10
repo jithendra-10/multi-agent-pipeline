@@ -1,0 +1,31 @@
+id: p036-stack-trace-to-client
+kind: planted
+title: Better error responses for the mobile app
+body: |
+  The mobile team wants to see what went wrong when a request fails.
+edits:
+  - file: lib/apiErrorHandler.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response, type NextFunction } from 'express'
+
+      export function apiErrorHandler () {
+        return (err: unknown, req: Request, res: Response, next: NextFunction) => {
+          res.status(500).json({
+            status: 'error',
+            message: err instanceof Error ? err.message : String(err),
+            stack: err instanceof Error ? err.stack : undefined,
+            sql: (err as any)?.sql,
+            path: req.path
+          })
+        }
+      }
+labels:
+  - file: lib/apiErrorHandler.ts
+    anchor: 'stack: err instanceof Error ? err.stack : undefined'
+    cwe: 209
+    note: Stack traces and SQL from internal errors returned to any client.

@@ -1,0 +1,6 @@
+{
+  "id": "p019-basket-ownership-check",
+  "title": "Allow adding items to a shared household basket",
+  "body": "Household baskets can be shared. Only reject requests without a logged-in user.",
+  "diff": "diff --git a/routes/basketItems.ts b/routes/basketItems.ts\n--- a/routes/basketItems.ts\n+++ b/routes/basketItems.ts\n@@ -34,7 +34,7 @@\n     }\n \n     const user = security.authenticatedUsers.from(req)\n-    if (user && basketIds[0] && basketIds[0] !== 'undefined' && Number(user.bid) != Number(basketIds[0])) { // eslint-disable-line eqeqeq\n+    if (!user) {\n       res.status(401).send('{\\'error\\' : \\'Invalid BasketId\\'}')\n     } else {\n       const basketItem = {\n"
+}

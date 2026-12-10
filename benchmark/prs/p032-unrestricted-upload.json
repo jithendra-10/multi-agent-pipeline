@@ -1,0 +1,6 @@
+{
+  "id": "p032-unrestricted-upload",
+  "title": "Let sellers upload product images",
+  "body": "Sellers can attach an image to their product listing.",
+  "diff": "diff --git a/routes/sellerImageUpload.ts b/routes/sellerImageUpload.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/sellerImageUpload.ts\n@@ -0,0 +1,25 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import fs from 'node:fs/promises'\n+import path from 'node:path'\n+import { type Request, type Response, type NextFunction } from 'express'\n+\n+const PUBLIC_DIR = 'frontend/dist/frontend/assets/public/images/uploads'\n+\n+export function uploadSellerImage () {\n+  return async (req: Request, res: Response, next: NextFunction) => {\n+    if (req.file == null) {\n+      res.status(400).json({ status: 'error', message: 'No file' })\n+      return\n+    }\n+    try {\n+      await fs.writeFile(path.join(PUBLIC_DIR, req.file.originalname), req.file.buffer)\n+      res.status(201).json({ status: 'success', data: `assets/public/images/uploads/${req.file.originalname}` })\n+    } catch (err) {\n+      next(err)\n+    }\n+  }\n+}\n"
+}

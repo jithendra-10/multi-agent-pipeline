@@ -19,44 +19,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
+from auditor.cwe import same_family
 from auditor.diff import changed_lines
 from auditor.models import CaseLabels, Finding, Label
-
-# CWE families. A CWE may sit in several; two CWEs match if they share a family.
-CWE_FAMILIES: dict[str, set[int]] = {
-    "query-injection": {89, 564, 943, 74, 20},
-    "command-injection": {78, 77, 88, 74, 20},
-    "code-injection": {94, 95, 917, 1336, 74},
-    "xss": {79, 80, 83, 116, 74},
-    "access-control": {284, 285, 639, 862, 863, 566, 269, 306, 287, 425, 1220},
-    "authentication": {287, 306, 288, 290, 1390, 307},
-    "path-traversal": {22, 23, 35, 36, 73, 98},
-    "hardcoded-secret": {798, 259, 321, 547, 522},
-    "weak-crypto": {326, 327, 328, 916, 759, 760},
-    "weak-randomness": {330, 331, 334, 335, 338, 340},
-    "info-exposure": {200, 201, 209, 212, 312, 319, 359, 532, 538},
-    "ssrf": {918},
-    "open-redirect": {601},
-    "deserialization": {502},
-    "mass-assignment": {915},
-    "xxe": {611, 776},
-}
-
-
-def families(cwe: int) -> set[str]:
-    found = {name for name, ids in CWE_FAMILIES.items() if cwe in ids}
-    return found or {f"cwe-{cwe}"}
-
-
-def primary_family(cwe: int) -> str:
-    """One family name per CWE for reporting: the most specific (smallest) family wins."""
-    names = families(cwe)
-    return min(names, key=lambda n: (len(CWE_FAMILIES.get(n, ())), n))
-
-
-def same_family(a: int, b: int) -> bool:
-    return a == b or bool(families(a) & families(b))
-
 
 Verdict = Literal["tp", "duplicate", "fp", "out_of_diff"]
 
@@ -91,6 +56,28 @@ def _norm(path: str) -> str:
         if path.startswith(prefix):
             path = path[len(prefix) :]
     return path
+
+
+FindingClass = Literal["true", "fp", "out_of_diff"]
+
+
+def classify_finding(
+    finding: Finding, case: CaseLabels, diff: str, tolerance: int = 3
+) -> FindingClass:
+    """What a finding would be on its own: matches a label ("true"), lands on changed code
+    without matching ("fp"), or lands elsewhere ("out_of_diff")."""
+    path = _norm(finding.file)
+    for label in case.labels:
+        if (
+            path == label.file
+            and _distance(finding, label) <= tolerance
+            and same_family(finding.cwe, label.cwe)
+        ):
+            return "true"
+    lines = changed_lines(diff).get(path)
+    if lines and any(abs(finding.line - n) <= tolerance for n in lines.scope()):
+        return "fp"
+    return "out_of_diff"
 
 
 def score_case(

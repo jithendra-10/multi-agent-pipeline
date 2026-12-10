@@ -1,0 +1,6 @@
+{
+  "id": "p034-sqli-order-by",
+  "title": "Sortable product list",
+  "body": "The product table can now be sorted by any column.",
+  "diff": "diff --git a/routes/productSort.ts b/routes/productSort.ts\nnew file mode 100644\n--- /dev/null\n+++ b/routes/productSort.ts\n@@ -0,0 +1,21 @@\n+/*\n+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.\n+ * SPDX-License-Identifier: MIT\n+ */\n+\n+import { type Request, type Response, type NextFunction } from 'express'\n+import * as models from '../models/index'\n+import { ProductModel } from '../models/product'\n+\n+export function listProductsSorted () {\n+  return async (req: Request, res: Response, next: NextFunction) => {\n+    const sort = String(req.query.sort ?? 'name')\n+    const direction = req.query.dir === 'desc' ? 'DESC' : 'ASC'\n+    try {\n+      const products = await ProductModel.findAll({ order: [[models.sequelize.literal(sort), direction]] })\n+      res.json({ status: 'success', data: products })\n+    } catch (err) {\n+      next(err)\n+    }\n+  }\n+}\n"
+}

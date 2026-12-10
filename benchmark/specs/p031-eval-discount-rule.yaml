@@ -1,0 +1,29 @@
+id: p031-eval-discount-rule
+kind: planted
+title: Configurable discount rules
+body: |
+  Marketing wants to try discount formulas without a deploy, e.g. price * 0.9.
+edits:
+  - file: routes/discountRules.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response } from 'express'
+
+      export function previewDiscount () {
+        return (req: Request, res: Response) => {
+          const price = Number(req.body.price)
+          const rule = String(req.body.rule ?? 'price')
+          // eslint-disable-next-line no-eval
+          const discounted = eval(`(${rule})`)
+          res.json({ status: 'success', data: { price, discounted } })
+        }
+      }
+labels:
+  - file: routes/discountRules.ts
+    anchor: 'eval(`(${rule})`)'
+    cwe: 95
+    note: Rule expression from the request body is passed to eval (code injection).

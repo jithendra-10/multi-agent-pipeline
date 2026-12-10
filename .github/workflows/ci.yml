@@ -8,10 +8,63 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      # Throwaway database for the Postgres checkpointer test (tests/test_checkpoint.py).
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: audit
+          POSTGRES_PASSWORD: audit
+          POSTGRES_DB: audit
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U audit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AUDIT_TEST_POSTGRES_URL: postgresql://audit:audit@localhost:5432/audit
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
+      # Semgrep in its own environment (it pins mcp 1.x), for tests/test_scanners.py.
+      - name: Install Semgrep
+        run: |
+          uv tool install semgrep==1.188.0
+          uv tool dir --bin >> "$GITHUB_PATH"
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run pytest -q
+      - run: uv run pytest -q -rs
+      # The benchmark with the simulated model, gated against evals/baselines/sim-*.json.
+      # Free and deterministic: a drop here means the harness broke, not the model.
+      - name: Eval gate (simulated model)
+        env:
+          AUDIT_CHECKPOINT_URL: memory
+          AUDIT_RUNS_DIR: ${{ runner.temp }}/runs
+          AUDIT_REPORTS_DIR: ${{ runner.temp }}/reports
+        run: |
+          for config in single-agent planner-parallel-judge fanout-parallel; do
+            uv run audit eval --sim --config "$config" > /dev/null
+            uv run audit gate --config "$config" --sim
+          done
+
+  # The image `docker compose up` runs: build it, run the simulated benchmark in it against the
+  # Postgres service, gate that report, and check Semgrep is on its PATH.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the auditor image
+        run: docker compose build auditor
+      - name: docker compose up (simulated model, Postgres checkpoints)
+        run: |
+          mkdir -p evals/runs
+          chmod a+w evals/runs evals/reports  # the container runs as uid 1000
+          docker compose up auditor --exit-code-from auditor
+      - name: Eval gate inside the image
+        run: docker compose run --rm --no-deps auditor gate --config planner-parallel-judge --sim
+      - name: Semgrep inside the image
+        run: docker compose run --rm --no-deps --entrypoint semgrep auditor --version
+      - if: always()
+        run: docker compose down --volumes

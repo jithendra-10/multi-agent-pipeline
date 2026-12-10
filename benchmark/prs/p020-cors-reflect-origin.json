@@ -1,0 +1,6 @@
+{
+  "id": "p020-cors-reflect-origin",
+  "title": "Allow cookies on cross-origin requests from the partner portal",
+  "body": "The partner portal on another domain needs the session cookie. Reflect the origin and\nallow credentials.",
+  "diff": "diff --git a/server.ts b/server.ts\n--- a/server.ts\n+++ b/server.ts\n@@ -181,7 +181,7 @@\n \n   /* Bludgeon solution for possible CORS problems: Allow everything! */\n   app.options('*', cors())\n-  app.use(cors())\n+  app.use(cors({ origin: true, credentials: true }))\n \n   /* Security middleware */\n   app.use(helmet.noSniff())\n"
+}

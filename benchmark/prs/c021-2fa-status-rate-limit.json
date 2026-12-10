@@ -1,0 +1,6 @@
+{
+  "id": "c021-2fa-status-rate-limit",
+  "title": "Rate-limit the 2FA status endpoint",
+  "body": "All other 2FA routes are rate limited; add the same limiter to the status check.",
+  "diff": "diff --git a/server.ts b/server.ts\n--- a/server.ts\n+++ b/server.ts\n@@ -490,7 +490,11 @@\n     utils.asyncHandler(twoFactorAuth.verify)\n   )\n   /* Check 2FA Status for the current User */\n-  app.get('/rest/2fa/status', security.isAuthorized(), utils.asyncHandler(twoFactorAuth.status))\n+  app.get('/rest/2fa/status',\n+    rateLimit({ windowMs: 5 * 60 * 1000, max: 100, validate: false }),\n+    security.isAuthorized(),\n+    utils.asyncHandler(twoFactorAuth.status)\n+  )\n   /* Enable 2FA for the current User */\n   app.post('/rest/2fa/setup',\n     rateLimit({ windowMs: 5 * 60 * 1000, max: 100, validate: false }),\n"
+}

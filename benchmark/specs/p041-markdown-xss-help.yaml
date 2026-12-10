@@ -1,0 +1,27 @@
+id: p041-markdown-xss-help
+kind: planted
+title: Render help articles from Markdown
+body: |
+  Support agents can preview help articles before publishing them.
+edits:
+  - file: routes/helpPreview.ts
+    create: |2
+      /*
+       * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+       * SPDX-License-Identifier: MIT
+       */
+
+      import { type Request, type Response } from 'express'
+      import { marked } from 'marked'
+
+      export function previewHelpArticle () {
+        return (req: Request, res: Response) => {
+          res.type('html')
+          res.send(`<article>${marked.parse(String(req.body.markdown ?? ''))}</article>`)
+        }
+      }
+labels:
+  - file: routes/helpPreview.ts
+    anchor: 'res.send(`<article>${marked.parse(String(req.body.markdown'
+    cwe: 79
+    note: User-supplied Markdown rendered to HTML without sanitizing (marked allows raw HTML).

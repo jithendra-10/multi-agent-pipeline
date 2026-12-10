@@ -1,0 +1,77 @@
+# Which OWASP cheat sheets answer each CWE family of the benchmark (doc ids are the cheat
+# sheet file names). Fixed on 2026-12-08 before any guidance retrieval was run. Used by
+# `audit guidance-check`: each planted weakness's label note is the query, and a hit is any
+# cheat sheet listed for one of the label's families.
+source: OWASP/CheatSheetSeries@560f4909c65f (CC BY-SA 4.0)
+families:
+  access-control:
+    - Authorization_Cheat_Sheet
+    - Access_Control_Cheat_Sheet
+    - Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet
+  authentication:
+    - Authentication_Cheat_Sheet
+    - JSON_Web_Token_Cheat_Sheet
+    - Credential_Stuffing_Prevention_Cheat_Sheet
+    - Forgot_Password_Cheat_Sheet
+    - Choosing_and_Using_Security_Questions_Cheat_Sheet
+  code-injection:
+    - Injection_Prevention_Cheat_Sheet
+    - Nodejs_Security_Cheat_Sheet
+    - JavaScript_and_TypeScript_Security_Cheat_Sheet
+  command-injection:
+    - OS_Command_Injection_Defense_Cheat_Sheet
+    - Injection_Prevention_Cheat_Sheet
+  cors:
+    - CORS_Security_Cheat_Sheet
+  deserialization:
+    - Deserialization_Cheat_Sheet
+  file-upload:
+    - File_Upload_Cheat_Sheet
+  hardcoded-secret:
+    - Secrets_Management_Cheat_Sheet
+  info-exposure:
+    - Error_Handling_Cheat_Sheet
+    - Logging_Cheat_Sheet
+    - User_Privacy_Protection_Cheat_Sheet
+  mass-assignment:
+    - Mass_Assignment_Cheat_Sheet
+  open-redirect:
+    - Unvalidated_Redirects_and_Forwards_Cheat_Sheet
+  path-traversal:
+    - Path_Traversal_Prevention_Cheat_Sheet
+  prototype-pollution:
+    - Prototype_Pollution_Prevention_Cheat_Sheet
+    - Nodejs_Security_Cheat_Sheet
+  query-injection:
+    - SQL_Injection_Prevention_Cheat_Sheet
+    - Query_Parameterization_Cheat_Sheet
+    - NoSQL_Security_Cheat_Sheet
+    - Injection_Prevention_Cheat_Sheet
+  resource-exhaustion:
+    - Denial_of_Service_Cheat_Sheet
+    - Nodejs_Security_Cheat_Sheet
+    - JavaScript_and_TypeScript_Security_Cheat_Sheet
+  session:
+    - Session_Management_Cheat_Sheet
+    - JSON_Web_Token_Cheat_Sheet
+    - Cookie_Theft_Mitigation_Cheat_Sheet
+  ssrf:
+    - Server_Side_Request_Forgery_Prevention_Cheat_Sheet
+  timing:
+    - Webhook_Security_Cheat_Sheet
+    - Authentication_Cheat_Sheet
+  tls:
+    - Transport_Layer_Security_Cheat_Sheet
+    - Transport_Layer_Protection_Cheat_Sheet
+    - Pinning_Cheat_Sheet
+  weak-crypto:
+    - Password_Storage_Cheat_Sheet
+    - Cryptographic_Storage_Cheat_Sheet
+  weak-randomness:
+    - Cryptographic_Storage_Cheat_Sheet
+  xss:
+    - Cross_Site_Scripting_Prevention_Cheat_Sheet
+    - DOM_based_XSS_Prevention_Cheat_Sheet
+  xxe:
+    - XML_External_Entity_Prevention_Cheat_Sheet
+    - XML_Security_Cheat_Sheet

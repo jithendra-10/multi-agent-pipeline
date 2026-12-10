@@ -1,0 +1,13 @@
+{
+  "id": "p017-jwt-no-expiry",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "lib/insecurity.ts",
+      "line_start": 54,
+      "line_end": 54,
+      "cwe": 613,
+      "note": "Bearer tokens never expire; a leaked token is valid forever."
+    }
+  ]
+}

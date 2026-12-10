@@ -1,0 +1,17 @@
+id: p020-cors-reflect-origin
+kind: planted
+title: Allow cookies on cross-origin requests from the partner portal
+body: |
+  The partner portal on another domain needs the session cookie. Reflect the origin and
+  allow credentials.
+edits:
+  - file: server.ts
+    find: |2
+        app.use(cors())
+    replace: |2
+        app.use(cors({ origin: true, credentials: true }))
+labels:
+  - file: server.ts
+    anchor: "app.use(cors({ origin: true, credentials: true }))"
+    cwe: 942
+    note: Any origin may make credentialed requests and read the responses.

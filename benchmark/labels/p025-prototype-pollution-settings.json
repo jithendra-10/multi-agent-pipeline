@@ -1,0 +1,13 @@
+{
+  "id": "p025-prototype-pollution-settings",
+  "kind": "planted",
+  "labels": [
+    {
+      "file": "routes/tenantSettings.ts",
+      "line_start": 14,
+      "line_end": 14,
+      "cwe": 1321,
+      "note": "Recursive merge of request JSON allows __proto__ keys (prototype pollution)."
+    }
+  ]
+}
