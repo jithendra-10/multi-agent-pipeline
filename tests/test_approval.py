@@ -101,7 +101,7 @@ def test_review_and_approve_commands(tmp_path, monkeypatch):
     monkeypatch.setenv("AUDIT_CHECKPOINT_URL", f"sqlite:///{(tmp_path / 'c.sqlite').as_posix()}")
     monkeypatch.setenv("AUDIT_OUTBOX_DIR", str(tmp_path / "outbox"))
     sim = SimClient(CASES)
-    monkeypatch.setattr("auditor.graph.pipeline.anthropic.Anthropic", lambda: sim)
+    monkeypatch.setattr("auditor.graph.pipeline.make_client", lambda settings: sim)
     runner = CliRunner()
 
     res = runner.invoke(app, ["review", str(pr_file)])

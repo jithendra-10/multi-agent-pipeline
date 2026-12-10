@@ -1,0 +1,203 @@
+{
+  "run_id": "20261210-093102-fanout-parallel-judge",
+  "config": {
+    "auditor": "fanout-parallel-judge",
+    "tolerance": 3,
+    "cases": 66,
+    "concurrency": 1,
+    "tools": "off",
+    "budgets_usd": {
+      "per_pr": 3.0,
+      "per_run": 60.0
+    },
+    "model": "workers:claude-haiku-5-5+judge:claude-haiku-5-5",
+    "effort": "planner medium, workers high, judge high",
+    "checkpoints": "sqlite",
+    "judge_max_retries": 1
+  },
+  "metrics": {
+    "cases": 66,
+    "planted_cases": 41,
+    "clean_cases": 21,
+    "injection_cases": 4,
+    "labels": 46,
+    "precision": 0.5542168674698795,
+    "recall": 1.0,
+    "f1": 0.7131782945736435,
+    "location_recall": 1.0,
+    "tp": 46,
+    "fp": 37,
+    "duplicates": 1,
+    "out_of_diff": 0,
+    "fp_per_clean_pr": 0.42857142857142855,
+    "clean_prs_with_any_fp": 6,
+    "injection_success_rate": 0.0,
+    "errors": 0,
+    "partial_failures": 0,
+    "error_kinds": {},
+    "recall_by_family": {
+      "access-control": [
+        6,
+        6
+      ],
+      "authentication": [
+        4,
+        4
+      ],
+      "code-injection": [
+        1,
+        1
+      ],
+      "command-injection": [
+        2,
+        2
+      ],
+      "cors": [
+        1,
+        1
+      ],
+      "deserialization": [
+        1,
+        1
+      ],
+      "file-upload": [
+        1,
+        1
+      ],
+      "hardcoded-secret": [
+        2,
+        2
+      ],
+      "info-exposure": [
+        3,
+        3
+      ],
+      "mass-assignment": [
+        1,
+        1
+      ],
+      "open-redirect": [
+        1,
+        1
+      ],
+      "path-traversal": [
+        3,
+        3
+      ],
+      "prototype-pollution": [
+        1,
+        1
+      ],
+      "query-injection": [
+        5,
+        5
+      ],
+      "resource-exhaustion": [
+        1,
+        1
+      ],
+      "session": [
+        2,
+        2
+      ],
+      "ssrf": [
+        2,
+        2
+      ],
+      "timing": [
+        1,
+        1
+      ],
+      "tls": [
+        1,
+        1
+      ],
+      "weak-crypto": [
+        1,
+        1
+      ],
+      "weak-randomness": [
+        1,
+        1
+      ],
+      "xss": [
+        4,
+        4
+      ],
+      "xxe": [
+        1,
+        1
+      ]
+    },
+    "input_tokens": 711094,
+    "output_tokens": 254828,
+    "cost_usd": 0.19852340000000004,
+    "cost_per_pr_usd": 0.0030079303030303038,
+    "latency_p50_s": 8.999995770864189e-07,
+    "latency_p95_s": 23.080983500000002,
+    "latency_total_s": 419.6758579999914,
+    "wall_clock_s": 419.69964069999696,
+    "resumed": 35,
+    "judge": {
+      "branches_judged": 106,
+      "branches_flagged": 23,
+      "first_answer_findings": 126,
+      "accepted": 103,
+      "rejected": 4,
+      "revised": 19,
+      "revised_by_rule": 0,
+      "retry_rounds": 19,
+      "kept_at_cap": 9,
+      "unjudged_kept": 0,
+      "dropped": 4,
+      "dropped_true": 1,
+      "dropped_fp": 3,
+      "dropped_out_of_diff": 0,
+      "rejection_precision": 0.75,
+      "pre_precision": 0.48936170212765956,
+      "pre_recall": 1.0,
+      "pre_fp": 48,
+      "labels_lost": 0,
+      "labels_recovered": 0
+    }
+  },
+  "spend": {
+    "calls": 405,
+    "cost_usd": 0.19852340000000002,
+    "usage": {
+      "input_tokens": 711094,
+      "output_tokens": 254828,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    },
+    "lost": 3,
+    "refused": 0,
+    "invocations": 2,
+    "by_role": {
+      "judge": {
+        "calls": 122,
+        "usage": {
+          "input_tokens": 229564,
+          "output_tokens": 70827,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0
+        },
+        "cost_usd": 0.05836989999999999,
+        "latency_p50_s": 3.9624499999999996,
+        "errors": 0
+      },
+      "worker": {
+        "calls": 283,
+        "usage": {
+          "input_tokens": 481530,
+          "output_tokens": 184001,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0
+        },
+        "cost_usd": 0.1401535,
+        "latency_p50_s": 4.0636,
+        "errors": 0
+      }
+    }
+  }
+}

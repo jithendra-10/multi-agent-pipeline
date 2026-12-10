@@ -40,7 +40,6 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Annotated, Any, Literal, TypedDict
 
-import anthropic
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, Send, interrupt
 from pydantic import BaseModel, ConfigDict, Field
@@ -68,6 +67,7 @@ from auditor.prompts import (
     tools_note,
     untrusted_pr_block,
 )
+from auditor.providers import make_client
 from auditor.tracing import TRACER
 
 Specialty = Literal["injection", "access-control", "secrets-crypto-data", "files-network"]
@@ -214,7 +214,7 @@ class MultiAgentAuditor:
         if approval and (checkpointer is None or poster is None):
             raise ValueError("approval needs a checkpointer (to pause) and a poster")
         self.settings = settings or Settings()
-        self.client = client if client is not None else anthropic.Anthropic()
+        self.client = client if client is not None else make_client(self.settings)
         # Without a ledger file the budgets still hold, counted in memory.
         self.meter = meter or Meter.from_settings(self.settings)
         self.tools = tools  # None, or PullRequest -> context manager yielding a ToolBox

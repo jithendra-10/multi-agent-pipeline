@@ -20,6 +20,11 @@ PRICES: dict[str, tuple[float, float, float]] = {
     "claude-sonnet-5-5": (2.00, 10.00, 0.10),
     "claude-sonnet-5": (2.00, 10.00, 0.20),
     "claude-haiku-5-5": (0.10, 0.50, 0.01),
+    # Google Gemini on the free tier (AUDIT_PROVIDER=gemini): nothing is billed, so $0. A run
+    # on a paid Gemini key would need Google's prices here instead.
+    "gemini-3.5-flash": (0.0, 0.0, 0.0),
+    "gemini-3.5-flash-lite": (0.0, 0.0, 0.0),
+    "gemini-3.8-flash": (0.0, 0.0, 0.0),
 }
 
 

@@ -181,7 +181,7 @@ def test_review_from_github_then_post_after_a_failure(github, tmp_path, monkeypa
         labels=[Label(file="src/a.ts", line_start=5, line_end=5, cwe=89)],
     )
     sim = SimClient([(case, labels)])
-    monkeypatch.setattr("auditor.graph.pipeline.anthropic.Anthropic", lambda: sim)
+    monkeypatch.setattr("auditor.graph.pipeline.make_client", lambda settings: sim)
     monkeypatch.setenv("GITHUB_TOKEN", "ghp_from_env")
     monkeypatch.setenv("AUDIT_GITHUB_API_URL", api.url)
     monkeypatch.setenv("AUDIT_POSTER", "github")
