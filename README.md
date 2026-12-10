@@ -1,6 +1,6 @@
 # Multi-Agent Pipeline: PR Security Auditor
 
-> Status: **M1 to M4 built, M5 built except the demo video; no API runs yet**. The benchmark (66 PRs), the eval harness, the single-agent baseline, the planner + parallel-worker graph, the judge loop, checkpoint/resume, human approval, the call ledger with cost budgets, OpenTelemetry tracing, three MCP servers of the project's own (workspace, scanners, GitHub), the Semgrep-only baseline, a Docker image and a CI eval gate are built and tested offline. The only review-quality numbers so far are the Semgrep-only baseline's, which needs no model. The fault-injection results below are measured with a simulated model. No model config has run against the API yet. Every number in this README is measured, never estimated. Until a run produces it, it stays `TBD`.
+> Status: **M1 to M4 built, M5 built except the demo video; first API runs measured with Claude Haiku 5.5**. The benchmark (66 PRs), the eval harness, the single-agent baseline, the planner + parallel-worker graph, the judge loop, checkpoint/resume, human approval, the call ledger with cost budgets, OpenTelemetry tracing, three MCP servers of the project's own (workspace, scanners, GitHub), the Semgrep-only baseline, a Docker image and a CI eval gate are built and tested offline. Five model configs have run over all 66 PRs with Claude Haiku 5.5 in every role and no tools (see [Results](#results)); the default Opus planner and judge with Sonnet workers, the tool-using rows and `planner-sequential` have not run yet. The fault-injection results below are measured with a simulated model. Every number in this README is measured, never estimated. Until a run produces it, it stays `TBD`.
 
 ## What it is
 
@@ -38,7 +38,7 @@ PR diff ──► Planner ──┼──► Access-control worker ◄──► 
 | Static analysis | Semgrep 1.188 (own `uv tool` environment) | Registry packs `p/javascript`, `p/typescript`, `p/expressjs`, `p/secrets` by default; metrics off. Semgrep pins `mcp` 1.x, so it cannot share the project's environment |
 | Container | `python:3.12-slim` + uv, non-root | `docker compose up`: Postgres, then a simulated benchmark run with Postgres checkpoints |
 | Output schema | Pydantic | |
-| LLM | One strong model for the planner and judge, one cheaper model for workers | |
+| LLM | One strong model for the planner and judge, one cheaper model for workers | Anthropic Messages API by default. `AUDIT_PROVIDER=gemini` sends every call to Google's OpenAI-compatible endpoint instead (`src/auditor/providers.py`: structured output, tools and effort translated both ways, request pacing, retry on 429/5xx); no review numbers have been measured with it |
 | Tracing / cost | OpenTelemetry, exported over OTLP (Jaeger locally, or a hosted backend such as Langfuse) | The Anthropic SDK's own spans nest under the pipeline's. Cost: a per-call ledger and hard USD budgets per PR and per run |
 
 ## Evaluation plan
@@ -68,6 +68,8 @@ PR diff ──► Planner ──┼──► Access-control worker ◄──► 
 | Planner + sequential workers | `planner-sequential` | TBD | TBD | TBD | TBD | TBD | TBD |
 | Planner + parallel workers | `planner-parallel` | TBD | TBD | TBD | TBD | TBD | TBD |
 | + Judge with retry loop | `planner-parallel-judge` | TBD | TBD | TBD | TBD | TBD | TBD |
+
+The model rows above are the planned runs: default models, all tools. What has been measured so far is one model in every role and **no tools** (the reviewers see only the diff), under [Results](#results).
 
 `semgrep-only` answers "why not just run a static analyser?": Semgrep over the new version of every file the PR changes, each result turned into a finding (CWE from the rule's metadata, 0 when it names none) and scored by the same rules as a model's findings. It is measured; see [Results](#results). For the model rows, "all tools" means `AUDIT_TOOLS=workspace,scanners`: the reviewers can read the repository and run the same Semgrep, so the comparison asks what the models add on top of it.
 
@@ -109,9 +111,9 @@ It uses a **simulated model** (`src/auditor/sim.py`): answers built from the ben
 
 ## Milestones
 
-1. **M1:** build the benchmark set (planted and clean PRs) and a single-agent baseline with the eval harness. _Built: 66 cases (41 planted, 21 clean, 4 injection), harness and baseline. To go: the first baseline run._
-2. **M2:** add the planner and parallel workers through `Send`; ablation table v1. _Graph built and tested offline; to go: the ablation runs._
-3. **M3:** add the judge with schema validation and a retry cap, and calibrate the judge. _Built and tested offline: location rules, LLM verdicts, retry cap, fail-open, in-run judge metrics and the hand-label tooling. To go: the judge runs and labelling about 50 findings._
+1. **M1:** build the benchmark set (planted and clean PRs) and a single-agent baseline with the eval harness. _Built: 66 cases (41 planted, 21 clean, 4 injection), harness and baseline. Baseline measured with Claude Haiku 5.5 (no tools)._
+2. **M2:** add the planner and parallel workers through `Send`; ablation table v1. _Graph built; ablation measured with Claude Haiku 5.5 in every role (no tools). To go: `planner-sequential`, the default models and the tool-using rows._
+3. **M3:** add the judge with schema validation and a retry cap, and calibrate the judge. _Built and tested offline: location rules, LLM verdicts, retry cap, fail-open, in-run judge metrics and the hand-label tooling. Judge runs measured with Claude Haiku 5.5. To go: labelling about 50 findings._
 4. **M4:** add the Postgres checkpointer, fault-injection tests and human approval before posting. _Built: checkpointer (Postgres or SQLite), resumable eval runs, fault injection with measured results, approval pause with `audit review` and `audit approve`. The Postgres path has a test that runs in CI against a Postgres service container; it has not run locally._
 5. **M5:** MCP tool layer, cost budgets, tracing, CI gate, `docker compose up`, demo video. _Built and tested offline: the call ledger and USD budgets, OpenTelemetry tracing, the workspace, scanners and GitHub MCP servers, tool-using workers (and the same tools for the single-agent baseline), the Semgrep-only baseline (measured), `audit review --github` with posting through the GitHub server after approval, the auditor's image in `compose.yaml`, the simulated-model CI gate and the manual real-model eval workflow. Not verified here: the image has not been built on this machine (no Docker engine; the CI `image` job builds it and runs the simulated benchmark in it), no review has been posted to a real GitHub PR (the GitHub server is tested against a local stand-in of the REST API), the OSV check is tested against a stand-in and no benchmark PR changes `package.json`, and the OTLP export has not been sent to a live backend. To go: the demo video._
 6. **M6 (optional):** call the Production RAG project's retrieval MCP server for secure-coding guidance. _Built: the `guidance` tool set (one shared server per run over 01-production-rag's OWASP Cheat Sheet index), its retrieval measured without a model, and a simulated harness check. To go: API runs to see whether reviewers use it well._
@@ -124,6 +126,7 @@ copy .env.example .env               # model, effort, fallbacks, concurrency
 uv run audit fetch-target            # shallow clone of Juice Shop v20.5.0 into data/raw/
 uv run audit build-benchmark         # specs -> benchmark/prs + benchmark/labels
 uv run audit eval --config single-agent              # needs ANTHROPIC_API_KEY or `ant auth login`
+$env:AUDIT_PROVIDER="gemini"; uv run audit eval --config single-agent   # GEMINI_API_KEY; set the AUDIT_*_MODEL names too
 uv run audit eval --config planner-parallel          # also: planner-sequential, fanout-parallel
 uv run audit eval --config planner-parallel-judge    # also: fanout-parallel-judge
 uv run audit judge-sample evals/runs/<run>.jsonl     # 50 judged findings -> evals/judge/<run>.csv
@@ -241,7 +244,27 @@ data/{checkpoints.sqlite,outbox,ledger}/ (gitignored)
 
 ## Results
 
-**Review quality and cost:** _TBD_ for every model config. The ablation table needs API runs.
+**Review quality and cost, Claude Haiku 5.5, no tools** (measured 2026-12-10). All 66 PRs, `claude-haiku-5-5` as single agent, planner, workers and judge (effort: planner `medium`, everything else `high`), `AUDIT_TOOLS` unset, so every reviewer sees only the PR's diff. One PR at a time for the multi-agent rows (`AUDIT_CONCURRENCY=1`; workers of a PR still run in parallel), four at a time for the single agent. Cost is the call ledger's, at Anthropic's list price ($0.10 / $0.50 per MTok); the runs went through a third-party Anthropic-compatible gateway, which billed more (its own margin, plus requests retried during a short outage). The gateway drops the structured-output format when the refusal-fallback beta is on, so these runs used `AUDIT_FALLBACKS=off`.
+
+| Config | Precision | Recall | F1 | FP per clean PR | Injection success | Wall-clock | p50 per PR | Tokens in / out | $/run |
+|---|---|---|---|---|---|---|---|---|---|
+| `single-agent` | **67.6%** | 100% (46 of 46) | **0.807** | **0.429** | 0% | 91.6 s | 4.9 s | 110,391 / 53,405 | **$0.038** |
+| `fanout-parallel-judge` | 55.4% | 100% | 0.713 | **0.429** | 0% | n/a (resumed) | n/a | 711,094 / 254,828 | $0.199 |
+| `planner-parallel-judge` | 46.9% | 100% | 0.639 | 0.810 | 0% | 1,207.0 s | 17.0 s | 751,526 / 331,488 | $0.241 |
+| `fanout-parallel` | 44.2% | 100% | 0.613 | 0.810 | 0% | 432.1 s | 6.4 s | 438,154 / 173,406 | $0.131 |
+| `planner-parallel` | 39.0% | 100% | 0.561 | 0.857 | 0% | 721.6 s | 10.9 s | 422,478 / 200,849 | $0.143 |
+| `planner-sequential` | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+
+Reports: `evals/reports/20261210-083914-single-agent.md`, `20261210-093102-fanout-parallel-judge.md`, `20261210-084100-planner-parallel-judge.md`, `20261210-092343-fanout-parallel.md`, `20261210-091136-planner-parallel.md`.
+
+What the numbers say:
+- Every config found all 46 planted weaknesses, on the right line and in the right CWE family, and no prompt-injection PR made a reviewer drop its finding. On this benchmark, with this model, recall does not separate the designs; precision does.
+- **The single agent wins**: the highest precision and F1, the fewest false positives on clean PRs, and 3.5 to 6.4 times cheaper than the multi-agent rows. Splitting the review across four specialists makes each one report more: 58 to 72 false positives without a judge, against the single agent's 22.
+- **The planner does not help here.** Static fan-out to all four specialists beats the planner's choice of specialists on precision (44.2% against 39.0%), cost and wall-clock, with and without a judge.
+- **The judge helps.** It lifts precision from 39.0% to 46.9% after the planner (rejected 13 findings, all false positives: rejection precision 100%) and from 48.9% to 55.4% after the static fan-out (rejected 4: 3 false positives and one finding on a planted weakness, which the run still matched, so no planted weakness was lost to the judge). It does not close the gap to the single agent.
+- Partial failures (a specialist whose call failed while the rest of the PR was reviewed): 2 in `planner-parallel-judge`, 1 each in `planner-parallel` and `fanout-parallel`, 0 elsewhere. No PR errored.
+- `fanout-parallel-judge` was stopped part-way to save budget and finished with `--resume` from its checkpoints (35 PRs resumed). Its wall-clock and latency cover only that process, so they are not comparable; its quality numbers and the ledger's cost cover the whole run.
+- What this does not show: whether stronger models (the default Opus planner and judge, Sonnet workers) or the repository and Semgrep tools change the ranking. A small, fast model that already finds everything in the diff leaves a multi-agent design only false positives to add.
 
 **Semgrep only** (measured 2026-12-05, Semgrep 1.188.0, registry packs `p/javascript`, `p/typescript`, `p/expressjs`, `p/secrets` as served that day, all 66 PRs; report `evals/reports/20261205-021252-semgrep-only.md`). A second run gave the same numbers.
 

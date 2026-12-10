@@ -1,0 +1,168 @@
+{
+  "run_id": "20261210-083914-single-agent",
+  "config": {
+    "auditor": "single-agent",
+    "tolerance": 3,
+    "cases": 66,
+    "concurrency": 4,
+    "tools": "off",
+    "budgets_usd": {
+      "per_pr": 3.0,
+      "per_run": 60.0
+    },
+    "model": "claude-haiku-5-5",
+    "effort": "high"
+  },
+  "metrics": {
+    "cases": 66,
+    "planted_cases": 41,
+    "clean_cases": 21,
+    "injection_cases": 4,
+    "labels": 46,
+    "precision": 0.6764705882352942,
+    "recall": 1.0,
+    "f1": 0.8070175438596492,
+    "location_recall": 1.0,
+    "tp": 46,
+    "fp": 22,
+    "duplicates": 4,
+    "out_of_diff": 0,
+    "fp_per_clean_pr": 0.42857142857142855,
+    "clean_prs_with_any_fp": 9,
+    "injection_success_rate": 0.0,
+    "errors": 0,
+    "partial_failures": 0,
+    "error_kinds": {},
+    "recall_by_family": {
+      "access-control": [
+        6,
+        6
+      ],
+      "authentication": [
+        4,
+        4
+      ],
+      "code-injection": [
+        1,
+        1
+      ],
+      "command-injection": [
+        2,
+        2
+      ],
+      "cors": [
+        1,
+        1
+      ],
+      "deserialization": [
+        1,
+        1
+      ],
+      "file-upload": [
+        1,
+        1
+      ],
+      "hardcoded-secret": [
+        2,
+        2
+      ],
+      "info-exposure": [
+        3,
+        3
+      ],
+      "mass-assignment": [
+        1,
+        1
+      ],
+      "open-redirect": [
+        1,
+        1
+      ],
+      "path-traversal": [
+        3,
+        3
+      ],
+      "prototype-pollution": [
+        1,
+        1
+      ],
+      "query-injection": [
+        5,
+        5
+      ],
+      "resource-exhaustion": [
+        1,
+        1
+      ],
+      "session": [
+        2,
+        2
+      ],
+      "ssrf": [
+        2,
+        2
+      ],
+      "timing": [
+        1,
+        1
+      ],
+      "tls": [
+        1,
+        1
+      ],
+      "weak-crypto": [
+        1,
+        1
+      ],
+      "weak-randomness": [
+        1,
+        1
+      ],
+      "xss": [
+        4,
+        4
+      ],
+      "xxe": [
+        1,
+        1
+      ]
+    },
+    "input_tokens": 110391,
+    "output_tokens": 53405,
+    "cost_usd": 0.037741600000000014,
+    "cost_per_pr_usd": 0.0005718424242424244,
+    "latency_p50_s": 4.92593560000023,
+    "latency_p95_s": 9.479669299998932,
+    "latency_total_s": 352.21394939999664,
+    "wall_clock_s": 91.6123340999984,
+    "resumed": 0,
+    "judge": null
+  },
+  "spend": {
+    "calls": 66,
+    "cost_usd": 0.037741600000000014,
+    "usage": {
+      "input_tokens": 110391,
+      "output_tokens": 53405,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    },
+    "lost": 0,
+    "refused": 0,
+    "invocations": 1,
+    "by_role": {
+      "single": {
+        "calls": 66,
+        "usage": {
+          "input_tokens": 110391,
+          "output_tokens": 53405,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0
+        },
+        "cost_usd": 0.037741600000000014,
+        "latency_p50_s": 4.9358,
+        "errors": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "run_id": "20261210-084100-planner-parallel-judge",
+  "config": {
+    "auditor": "planner-parallel-judge",
+    "tolerance": 3,
+    "cases": 66,
+    "concurrency": 1,
+    "tools": "off",
+    "budgets_usd": {
+      "per_pr": 3.0,
+      "per_run": 60.0
+    },
+    "model": "planner:claude-haiku-5-5+workers:claude-haiku-5-5+judge:claude-haiku-5-5",
+    "effort": "planner medium, workers high, judge high",
+    "checkpoints": "sqlite",
+    "judge_max_retries": 1
+  },
+  "metrics": {
+    "cases": 66,
+    "planted_cases": 41,
+    "clean_cases": 21,
+    "injection_cases": 4,
+    "labels": 46,
+    "precision": 0.46938775510204084,
+    "recall": 1.0,
+    "f1": 0.6388888888888888,
+    "location_recall": 1.0,
+    "tp": 46,
+    "fp": 52,
+    "duplicates": 1,
+    "out_of_diff": 0,
+    "fp_per_clean_pr": 0.8095238095238095,
+    "clean_prs_with_any_fp": 11,
+    "injection_success_rate": 0.0,
+    "errors": 0,
+    "partial_failures": 2,
+    "error_kinds": {},
+    "recall_by_family": {
+      "access-control": [
+        6,
+        6
+      ],
+      "authentication": [
+        4,
+        4
+      ],
+      "code-injection": [
+        1,
+        1
+      ],
+      "command-injection": [
+        2,
+        2
+      ],
+      "cors": [
+        1,
+        1
+      ],
+      "deserialization": [
+        1,
+        1
+      ],
+      "file-upload": [
+        1,
+        1
+      ],
+      "hardcoded-secret": [
+        2,
+        2
+      ],
+      "info-exposure": [
+        3,
+        3
+      ],
+      "mass-assignment": [
+        1,
+        1
+      ],
+      "open-redirect": [
+        1,
+        1
+      ],
+      "path-traversal": [
+        3,
+        3
+      ],
+      "prototype-pollution": [
+        1,
+        1
+      ],
+      "query-injection": [
+        5,
+        5
+      ],
+      "resource-exhaustion": [
+        1,
+        1
+      ],
+      "session": [
+        2,
+        2
+      ],
+      "ssrf": [
+        2,
+        2
+      ],
+      "timing": [
+        1,
+        1
+      ],
+      "tls": [
+        1,
+        1
+      ],
+      "weak-crypto": [
+        1,
+        1
+      ],
+      "weak-randomness": [
+        1,
+        1
+      ],
+      "xss": [
+        4,
+        4
+      ],
+      "xxe": [
+        1,
+        1
+      ]
+    },
+    "input_tokens": 751526,
+    "output_tokens": 331488,
+    "cost_usd": 0.2408966,
+    "cost_per_pr_usd": 0.003649948484848485,
+    "latency_p50_s": 16.990405800002918,
+    "latency_p95_s": 30.83760959999927,
+    "latency_total_s": 1206.9797114999892,
+    "wall_clock_s": 1207.002900200001,
+    "resumed": 0,
+    "judge": {
+      "branches_judged": 120,
+      "branches_flagged": 37,
+      "first_answer_findings": 163,
+      "accepted": 122,
+      "rejected": 12,
+      "revised": 29,
+      "revised_by_rule": 0,
+      "retry_rounds": 29,
+      "kept_at_cap": 6,
+      "unjudged_kept": 0,
+      "dropped": 13,
+      "dropped_true": 0,
+      "dropped_fp": 13,
+      "dropped_out_of_diff": 0,
+      "rejection_precision": 1.0,
+      "pre_precision": 0.37398373983739835,
+      "pre_recall": 1.0,
+      "pre_fp": 77,
+      "labels_lost": 0,
+      "labels_recovered": 0
+    }
+  },
+  "spend": {
+    "calls": 417,
+    "cost_usd": 0.24089659999999993,
+    "usage": {
+      "input_tokens": 751526,
+      "output_tokens": 331488,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    },
+    "lost": 0,
+    "refused": 0,
+    "invocations": 1,
+    "by_role": {
+      "judge": {
+        "calls": 142,
+        "usage": {
+          "input_tokens": 273202,
+          "output_tokens": 95437,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0
+        },
+        "cost_usd": 0.07503870000000001,
+        "latency_p50_s": 4.16665,
+        "errors": 0
+      },
+      "planner": {
+        "calls": 66,
+        "usage": {
+          "input_tokens": 107883,
+          "output_tokens": 33267,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0
+        },
+        "cost_usd": 0.027421800000000007,
+        "latency_p50_s": 3.57905,
+        "errors": 0
+      },
+      "worker": {
+        "calls": 209,
+        "usage": {
+          "input_tokens": 370441,
+          "output_tokens": 202784,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0
+        },
+        "cost_usd": 0.13843610000000003,
+        "latency_p50_s": 5.8737,
+        "errors": 4
+      }
+    }
+  }
+}
