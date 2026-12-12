@@ -146,6 +146,8 @@ src/auditor/
   sim.py        simulated model               faults.py     kill / resume / compare trials
 ```
 
+**Stack:** Python, LangGraph, Anthropic API (Claude), Model Context Protocol (MCP), PostgreSQL / SQLite checkpoints, Semgrep, OSV, OpenTelemetry (OTLP), Pydantic, Typer, pytest, Ruff, uv, Docker Compose, GitHub Actions.
+
 ## Security
 
 - **PR content is untrusted.** It is fenced as described above, and 4 benchmark PRs try prompt injection.
@@ -198,6 +200,16 @@ A re-run after adding the call ledger (2026-12-05) found that the ledger held ev
 - **Guidance tools:** 264 `search_docs` calls through one shared server, 0 errors.
 
 **Guidance retrieval** (no model, 46 queries). These use the retrieval server of the [VersionCite](https://github.com/jithendra-10/versioncite) project over the OWASP Cheat Sheet Series (2,963 chunks). The right cheat sheet came back first for 35% of queries (hit@1 0.35) and in the top 5 for 63% (hit@5 0.63); MRR 0.47.
+
+## Related projects
+
+Three projects built to work together and measured the same way:
+
+| Project | What it is | How it connects |
+|---|---|---|
+| [VersionCite](https://github.com/jithendra-10/versioncite) | Version-aware RAG over technical docs, with cited answers | **MCP server**: exposes hybrid retrieval as a read-only `search_docs` tool |
+| **Tribunal** (this repo) | Multi-agent PR security auditor (LangGraph) | **MCP client** of VersionCite: its reviewers query OWASP Cheat Sheet guidance through `search_docs` (right sheet in the top 5 for 63% of 46 weaknesses) |
+| [Self-Healing Store Agent](https://github.com/jithendra-10/browser-agent) | Browser agent with action caching, self-heal and injection defenses (TypeScript) | Standalone; same approach: a benchmark first, every number from a run |
 
 ## Limitations and next steps
 
